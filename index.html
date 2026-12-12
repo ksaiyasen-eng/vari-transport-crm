@@ -504,7 +504,7 @@ table.stops tr:hover td:last-child{background:var(--card2)}
   <button class="searchbtn" onclick="openCmdk()" aria-label="ຄົ້ນຫາ"><svg class=i aria-hidden=true><use href=#i-search /></svg><span>ຄົ້ນຫາລູກຄ້າ ແຜນ ຫຼື ໜ້າ…</span><kbd>Ctrl K</kbd></button>
   <button id="cloudBtn" class="chipbtn" onclick="openCloud()" title="ຖານຂໍ້ມູນກາງ (ໃຊ້ຮ່ວມກັນຫຼາຍເຄື່ອງ)"><span class="dot"></span><span id="cloudDot">ອອບໄລນ໌</span></button>
   <div class="menuwrap">
-    <button class="iconbtn" aria-label="ເມນູເພີ່ມເຕີມ" onclick="toggleMenu(event)"><svg class=i aria-hidden=true><use href=#i-more /></svg></button>
+    <button class="iconbtn" aria-label="ເມນູເພີ່ມເຕີມ" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event)"><svg class=i aria-hidden=true><use href=#i-more /></svg></button>
     <div class="menu" id="menu">
       <div class="hint" style="padding:6px 12px 2px">ຮູບແບບສີ</div>
       <div class="seg" id="themeSeg" role="group" aria-label="ຮູບແບບສີ"><button data-t="light" onclick="setTheme('light')">ແຈ້ງ</button><button data-t="dark" onclick="setTheme('dark')">ມືດ</button><button data-t="auto" onclick="setTheme('auto')">ຕາມເຄື່ອງ</button></div>
@@ -967,7 +967,7 @@ function renderNav(){
   sn.innerHTML=m.subs.map(x=>`<button class="tab ${x[0]===UI.sub?'active':''}" onclick="go(${js(m.id)},'${x[0]}')">${x[1]}${x[0]==='urgent'&&bd?`<span class="n">${bt}</span>`:''}</button>`).join('');
 }
 function togglePanel(id){document.getElementById(id).classList.toggle('open');}
-function toggleMenu(e,m){if(e)e.stopPropagation();m=m||document.getElementById('menu');const o=!m.classList.contains('open');closeMenus();if(o){m.style.left=m.style.right='';m.classList.add('open');m.previousElementSibling?.setAttribute('aria-expanded','true');if(m.getBoundingClientRect().left<8){m.style.right='auto';m.style.left='0';}}}
+function toggleMenu(e,m){if(e)e.stopPropagation();m=m||document.getElementById('menu');const o=!m.classList.contains('open');closeMenus();if(o){const vw=document.documentElement.clientWidth;m.style.left=m.style.right='';m.classList.add('open');m.previousElementSibling?.setAttribute('aria-expanded','true');const r=m.getBoundingClientRect();if(r.left<8){m.style.right='auto';m.style.left=Math.min(0,vw-8-m.parentElement.getBoundingClientRect().left-r.width)+'px';}}}
 function closeMenus(){document.querySelectorAll('.menu.open,#rowMenu.open').forEach(x=>{x.classList.remove('open');if(x.classList.contains('menu'))x.previousElementSibling?.setAttribute('aria-expanded','false');});}
 document.addEventListener('click',e=>{if(!e.target.closest('.menuwrap'))closeMenus();});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.menu.open');closeMenus();if(m&&m.previousElementSibling)m.previousElementSibling.focus();}});
 document.addEventListener('focusin',e=>{if(!e.target.closest('.menuwrap')&&!e.target.closest('#rowMenu'))closeMenus();}); // Tab out of a menu closes it
