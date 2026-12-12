@@ -1785,7 +1785,7 @@ const PL={day:'ຈັນ',open:''};
 function RO(){return DB.routeOwner||(DB.routeOwner={});}
 function RM(){return DB.routeMeta||(DB.routeMeta={});}
 function empName(id){const e=DB.employees.find(x=>x.id===id);return e?(e.nick||e.name):'';}
-function ownerSel(z){const cur=RO()[z]||'';return `<select data-z="${esc(z)}" onchange="setRouteOwner(this.dataset.z,this.value)"><option value="">- ຜູ້ຮັບຜິດຊອບ -</option>${DB.employees.map(e=>`<option value="${e.id}" ${e.id===cur?'selected':''}>${esc(e.nick||e.name)} (${esc(e.role)})</option>`).join('')}</select>`;}
+function ownerSel(z){const cur=RO()[z]||'';return `<select aria-label="ຜູ້ຮັບຜິດຊອບ" data-z="${esc(z)}" onchange="setRouteOwner(this.dataset.z,this.value)"><option value="">- ຜູ້ຮັບຜິດຊອບ -</option>${DB.employees.map(e=>`<option value="${e.id}" ${e.id===cur?'selected':''}>${esc(e.nick||e.name)} (${esc(e.role)})</option>`).join('')}</select>`;}
 function setRouteOwner(z,v){if(v)RO()[z]=v;else delete RO()[z];save();renderAll();}
 /* auto plan per branch, rule 2026-11-28 (owner: "ປັບແຜນອໍໂຕ້ເລີຍ" after the bill study): a customer's day comes from their own bills kept in the CRM (sales imports), not from cutting
    the area by direction. Fixed-day, 2-day and regular-cycle buyers get their real day + frequency; call-order, 1–2-time and no-bill customers keep what they have (call-order can
@@ -1913,8 +1913,8 @@ function pnDetail(z){
    <button class="btn ghost sm" onclick="pnMove()">ຍ້າຍ</button>
    <select id="pnMoveDay" aria-label="ຍ້າຍໄປວັນ"><option value="">ຍ້າຍໄປວັນ...</option>${WD().filter(d=>d!==PL.day).map(d=>`<option>${d}</option>`).join('')}</select><button class="btn ghost sm" onclick="pnMoveDayGo()">ຍ້າຍວັນ</button><div class="spacer"></div>
    <button class="btn ghost sm" onclick="csvDownload(DB.customers.filter(c=>c.day===PL.day&&zeq(c,PL.open)).sort((a,b)=>(a.seq||0)-(b.seq||0)),'plan-'+PL.day)"><svg class=i aria-hidden=true><use href=#i-download /></svg> CSV</button></div>
-   <div class="tbl-wrap"><table><thead><tr><th><input type="checkbox" onclick="document.querySelectorAll('.pn-sel').forEach(x=>x.checked=this.checked)"></th>${infoTh()}</tr></thead><tbody>`+
-   (rows.slice(0,300).map(c=>`<tr><td><input type="checkbox" class="pn-sel" value="${esc(c.id)}"></td>${infoTd(c,true)}</tr>`).join('')||`<tr><td colspan="${INFO.length+1}" class="empty">ຍັງບໍ່ມີລູກຄ້າ — ເພີ່ມຈາກລາຍການດ້ານລຸ່ມ</td></tr>`)+
+   <div class="tbl-wrap"><table><thead><tr><th><input type="checkbox" aria-label="ເລືອກທັງໝົດ" onclick="document.querySelectorAll('.pn-sel').forEach(x=>x.checked=this.checked)"></th>${infoTh()}</tr></thead><tbody>`+
+   (rows.slice(0,300).map(c=>`<tr><td><input type="checkbox" class="pn-sel" aria-label="ເລືອກ ${esc(c.name)}" value="${esc(c.id)}"></td>${infoTd(c,true)}</tr>`).join('')||`<tr><td colspan="${INFO.length+1}" class="empty">ຍັງບໍ່ມີລູກຄ້າ — ເພີ່ມຈາກລາຍການດ້ານລຸ່ມ</td></tr>`)+
    `</tbody></table></div>${rows.length>300?`<div class="hint">ສະແດງ 300 ຈາກ ${rows.length}</div>`:''}</div>
    <div class="panel"><h3>＋ ເພີ່ມລູກຄ້າເຂົ້າແຜນນີ້ <span class="count" id="pnCandCount"></span></h3>
    <div class="toolbar"><input type="search" id="pnQ" placeholder="ຊື່ / ບ້ານ / ເບີ / ລະຫັດ" oninput="pnCandRender()">
@@ -1932,8 +1932,8 @@ function pnCandRender(){
     const free=notPlanned(c)||offPlanned(c);if(s==='free'&&!free)return false;if(s==='other'&&free)return false;
     return !q||((c.name||'')+(c.id||'')+(c.village||'')+(c.phone||'')).toLowerCase().includes(q);});
   document.getElementById('pnCandCount').textContent=m.length+' ລາຍ'+(m.length>100?' (ສະແດງ 100 ລາຍທຳອິດ — ກັ່ນຕອງເພີ່ມ)':'');
-  t.innerHTML=`<thead><tr><th><input type="checkbox" onclick="document.querySelectorAll('.pn-c').forEach(x=>x.checked=this.checked)"></th><th>ຊື່ລູກຄ້າ</th><th>ປະເພດ</th><th>ຜະລິດຕະພັນ</th><th>ບ້ານ</th><th>ເມືອງ</th><th>ແຜນປັດຈຸບັນ</th><th>ຊື້ລ່າສຸດ</th><th class="num">ໜີ້</th></tr></thead><tbody>`+
-   (m.slice(0,100).map(c=>`<tr><td><input type="checkbox" class="pn-c" value="${esc(c.id)}"></td><td>${cn(c)}<div class="hint">${esc(c.id)}</div></td><td>${esc(c.seg||typeName(c.type))}</td><td>${esc(c.prod||'-')}</td><td>${esc(c.village)}</td><td>${esc(c.district)}</td><td>${hasDay(c)?esc((c.zone||'')+' · '+c.day):(offDay(c)?'ວັນ'+c.day+' (ວັນພັກ)':'-')}</td><td>${esc(c.lastBuy)}</td><td class="num">${c.debt?money(c.debt):''}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">ບໍ່ພົບ</td></tr>')+'</tbody>';
+  t.innerHTML=`<thead><tr><th><input type="checkbox" aria-label="ເລືອກທັງໝົດ" onclick="document.querySelectorAll('.pn-c').forEach(x=>x.checked=this.checked)"></th><th>ຊື່ລູກຄ້າ</th><th>ປະເພດ</th><th>ຜະລິດຕະພັນ</th><th>ບ້ານ</th><th>ເມືອງ</th><th>ແຜນປັດຈຸບັນ</th><th>ຊື້ລ່າສຸດ</th><th class="num">ໜີ້</th></tr></thead><tbody>`+
+   (m.slice(0,100).map(c=>`<tr><td><input type="checkbox" class="pn-c" aria-label="ເລືອກ ${esc(c.name)}" value="${esc(c.id)}"></td><td>${cn(c)}<div class="hint">${esc(c.id)}</div></td><td>${esc(c.seg||typeName(c.type))}</td><td>${esc(c.prod||'-')}</td><td>${esc(c.village)}</td><td>${esc(c.district)}</td><td>${hasDay(c)?esc((c.zone||'')+' · '+c.day):(offDay(c)?'ວັນ'+c.day+' (ວັນພັກ)':'-')}</td><td>${esc(c.lastBuy)}</td><td class="num">${c.debt?money(c.debt):''}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">ບໍ່ພົບ</td></tr>')+'</tbody>';
 }
 function snapCust(ids){const b=ids.map(id=>{const c=custById(id);return c?[id,c.day,c.zone,c.freq,c.seq,c.mode]:null;}).filter(Boolean);
   return ()=>{b.forEach(([id,day,zone,freq,seq,mode])=>{const c=custById(id);if(c){c.day=day;c.zone=zone;c.freq=freq;c.seq=seq;c.mode=mode;}});save();renderAll();};}
