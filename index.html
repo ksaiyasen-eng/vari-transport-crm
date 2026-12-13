@@ -1038,17 +1038,17 @@ function renderHome(){
   const t=ymd(new Date()),dow=new Date(t).getUTCDay(),last=lastDone(),ds=deliverySet(t);
   const rows=DB.customers.filter(c=>dueOn(c,t,last)),st=c=>stOf(t,c,ds);
   const done=rows.filter(c=>st(c)==='done').length,todo=rows.filter(c=>!st(c)).length,u=urgentData('');
-  const off=!CF().work.includes(dow),debt=DB.deliveries.reduce((x,d)=>x+d.amount-(d.paid||0),0),pct=rows.length?Math.round(done/rows.length*100):0;
+  const off=!CF().work.includes(dow),debt=DB.deliveries.reduce((x,d)=>x+d.amount-(d.paid||0),0),pct=rows.length?Math.floor(done/rows.length*100):0,allDone=rows.length&&done===rows.length; // floor: 199/200 shows 99%, not 100%
   document.getElementById('homeNote').innerHTML=DB.deliveries.some(isSeedDel)?'<div class="notice">ຕົວເລກລາຍຮັບ/ໜີ້ຄ້າງ ຍັງລວມລາຍການຈັດສົ່ງຕົວຢ່າງ ທີ່ບໍ່ແມ່ນຂໍ້ມູນຈິງ <a onclick="cleanSeed()">ລຶບຂໍ້ມູນຕົວຢ່າງ</a></div>':'';
   // hero: today's plan at a glance
   document.getElementById('homeDay').textContent='ວັນ'+DOWN[(dow+6)%7]+' · '+t;
   document.getElementById('homeTitle').innerHTML=off?'ມື້ນີ້ເປັນວັນພັກ':rows.length?`ມື້ນີ້ຕ້ອງສົ່ງ <b>${money(rows.length)}</b> ລາຍ`:'ມື້ນີ້ຍັງບໍ່ມີແຜນ';
   document.getElementById('homeSub').textContent=off?'ມື້ນີ້ບໍ່ມີແຜນສົ່ງ':rows.length?'':'ໄປຈັດແຜນ ຫຼື ນຳເຂົ້າແຜນເພື່ອເລີ່ມຕົ້ນ';
   const nz=new Set(rows.map(c=>c.zone).filter(Boolean)).size,T=(l,v,c='')=>`<div class="hstat ${c}"><small>${l}</small><b>${v}</b></div>`;
-  document.getElementById('homeStats').innerHTML=rows.length&&!off?T('ສົ່ງແລ້ວ',money(done),done&&!todo?'ok':'')+T('ຖັງ',money(rows.reduce((x,c)=>x+(c.tank||0),0)))+T('ແຜນ',money(nz)):'';
+  document.getElementById('homeStats').innerHTML=rows.length&&!off?T('ສົ່ງແລ້ວ',money(done),allDone?'ok':'')+T('ຖັງ',money(rows.reduce((x,c)=>x+(c.tank||0),0)))+T('ແຜນ',money(nz)):'';
   const cta=document.getElementById('homeCta'),noPlan=!DB.customers.some(hasDay);
   cta.innerHTML=noPlan?'ນຳເຂົ້າແຜນສົ່ງ':'<span style="display:inline-flex;align-items:center;gap:8px;white-space:nowrap">ເບິ່ງແຜນມື້ນີ້ '+ico('arrow-right')+'</span>';cta.onclick=noPlan?()=>document.getElementById('planFile').click():()=>goToday();
-  document.getElementById('homeProg').innerHTML=off||!rows.length?'':`<div class="hprog-top"><b>${pct}%</b><small>ສົ່ງແລ້ວມື້ນີ້</small>${todo?`<span>ຍັງເຫຼືອ ${money(todo)} ລາຍ</span>`:'<span class="ok">ສົ່ງຄົບແລ້ວ</span>'}</div><div class="hbar${todo?'':' ok'}" role="progressbar" aria-label="ສົ່ງແລ້ວມື້ນີ້" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
+  document.getElementById('homeProg').innerHTML=off||!rows.length?'':`<div class="hprog-top"><b>${pct}%</b><small>ສົ່ງແລ້ວມື້ນີ້</small>${todo?`<span>ຍັງເຫຼືອ ${money(todo)} ລາຍ</span>`:allDone?'<span class="ok">ສົ່ງຄົບແລ້ວ</span>':`<span>ເລື່ອນ/ຍົກເລີກ ${money(rows.length-done)} ລາຍ</span>`}</div><div class="hbar${allDone?' ok':''}" role="progressbar" aria-label="ສົ່ງແລ້ວມື້ນີ້" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>`;
   const K=(k,ic,cls,l,v,foot,sp='')=>`<button class="kpi" data-ui="content" onclick="kgo('${k}')"><div class="kic ${cls}">${ico(ic)}</div><div style="flex:1;min-width:0"><div class="lbl">${l}</div><div class="val ${v&&cls==='red'?'red':''}">${v}</div><div class="foot">${foot}</div>${sp}</div></button>`;
   const hs=homeTrend(),miss=hs.map(x=>x.due-x.done);
   document.getElementById('homeKpi').innerHTML=
@@ -1057,7 +1057,7 @@ function renderHome(){
     K('over','clock',u.over.length?'amber':'green','ເກີນກຳນົດ',money(u.over.length),'ລາຍ')+
     K('debt','wallet',debt?'red':'green','ໜີ້ຄ້າງຊຳລະ',money(debt),'ກີບ');
   const by={};rows.forEach(c=>{if(!st(c)){const b=c.branch||'-';by[b]=(by[b]||0)+1;}});
-  document.getElementById('homeBars').innerHTML=rows.length?(Object.keys(by).length?barChart(Object.fromEntries(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8))):`<div class="empty">${ico('check-circle')}ສົ່ງຄົບທຸກລາຍໃນແຜນມື້ນີ້ແລ້ວ</div>`):'<div class="empty">ມື້ນີ້ບໍ່ມີລູກຄ້າໃນແຜນ</div>';
+  document.getElementById('homeBars').innerHTML=rows.length?(Object.keys(by).length?barChart(Object.fromEntries(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8))):(allDone?`<div class="empty">${ico('check-circle')}ສົ່ງຄົບທຸກລາຍໃນແຜນມື້ນີ້ແລ້ວ</div>`:`<div class="empty">ເລື່ອນ/ຍົກເລີກ ${money(rows.length-done)} ລາຍ</div>`)):'<div class="empty">ມື້ນີ້ບໍ່ມີລູກຄ້າໃນແຜນ</div>';
   const wk=WD().map(d=>[d,DB.customers.filter(c=>c.day===d&&c.freq>0).length]),mx=Math.max(1,...wk.map(x=>x[1]));
   const td=DOWN[(dow+6)%7];document.getElementById('homeWeek').innerHTML=wk.map(([d,n])=>`<div class="bar-row${d===td?' today':''}"><div class="name">${d===td?d+' · ມື້ນີ້':'ວັນ'+d}</div><div class="bar-track">${n?`<div class="bar-fill" style="width:${Math.max(6,n/mx*100)}%">${money(n)}</div>`:'<span class="z">0</span>'}</div></div>`).join('');
   const ul=[...u.over.slice(0,5).map(o=>[o.c,'<span class="tag partial">ເກີນ '+o.d+' ມື້</span>']),...u.noDay.slice(0,5).map(c=>[c,'<span class="tag unpaid">ຍັງບໍ່ເຂົ້າແຜນ</span>'])].slice(0,5);
@@ -1603,9 +1603,9 @@ function planMonth(date,f,body,kpi){
   Object.entries(RX()).forEach(([d,o])=>Object.keys(o).forEach(c=>hit(d,c)));
   Object.entries(P()).forEach(([k,v])=>{if(v.s==='done'){const i=k.indexOf('|');hit(k.slice(0,i),k.slice(i+1));}});
   const ents=Object.entries(g).sort((a,b)=>b[1].exp-a[1].exp),T=ents.reduce((s,e)=>[s[0]+e[1].exp,s[1]+e[1].done],[0,0]);
-  kpi.innerHTML=strip([['ແຜນເດືອນ '+m,Math.round(T[0])+' ຄັ້ງ (ຄາດ)'],['ສົ່ງແລ້ວ',T[1],'green'],['ບັນລຸ',T[0]?Math.round(T[1]/T[0]*100)+'%':'-']]);
+  kpi.innerHTML=strip([['ແຜນເດືອນ '+m,Math.round(T[0])+' ຄັ້ງ (ຄາດ)'],['ສົ່ງແລ້ວ',T[1],'green'],['ບັນລຸ',T[0]?Math.floor(T[1]/T[0]*100)+'%':'-']]);
   body.innerHTML=`<div class="tbl-wrap"><table><thead><tr><th>ສາຂາ</th><th class="num">ລູກຄ້າໃນແຜນ</th><th class="num">ຍັງບໍ່ເຂົ້າແຜນ</th><th class="num">ວັນພັກ · ຕ້ອງຍ້າຍວັນ</th><th class="num">ຮັບເອງ / ນັດພິເສດ</th><th class="num">ຄາດວ່າຈະສົ່ງ</th><th class="num">ສົ່ງແລ້ວ</th><th class="num">%</th></tr></thead><tbody>`+
-    ents.map(([b,o])=>`<tr><td><b>${esc(b)}</b></td><td class="num">${o.n}</td><td class="num" style="color:${o.nod?'var(--red)':'var(--muted)'}">${o.nod}</td><td class="num" style="color:${o.off?'var(--amber)':'var(--muted)'}">${o.off}</td><td class="num" style="color:var(--muted)">${o.self}</td><td class="num">${Math.round(o.exp)}</td><td class="num">${o.done}</td><td class="num">${o.exp?Math.round(o.done/o.exp*100):0}%</td></tr>`).join('')+`</tbody></table></div><div class="hint">"ສົ່ງແລ້ວ" ນັບຈາກທີ່ກົດ <svg class=i aria-hidden=true><use href=#i-check /></svg> ແລະ ລາຍການຈັດສົ່ງທີ່ບັນທຶກ</div>`;
+    ents.map(([b,o])=>`<tr><td><b>${esc(b)}</b></td><td class="num">${o.n}</td><td class="num" style="color:${o.nod?'var(--red)':'var(--muted)'}">${o.nod}</td><td class="num" style="color:${o.off?'var(--amber)':'var(--muted)'}">${o.off}</td><td class="num" style="color:var(--muted)">${o.self}</td><td class="num">${Math.round(o.exp)}</td><td class="num">${o.done}</td><td class="num">${o.exp?Math.floor(o.done/o.exp*100):0}%</td></tr>`).join('')+`</tbody></table></div><div class="hint">"ສົ່ງແລ້ວ" ນັບຈາກທີ່ກົດ <svg class=i aria-hidden=true><use href=#i-check /></svg> ແລະ ລາຍການຈັດສົ່ງທີ່ບັນທຶກ</div>`;
 }
 /* ---- urgent: customers that fell out of the plan ---- */
 var UGK='all';
