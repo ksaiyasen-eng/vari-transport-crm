@@ -563,7 +563,7 @@ table.stops tr:hover td:last-child{background:var(--card2)}
       <h4>ຕົວກອງແຜນ <button class="chip" onclick="togglePanel('planPanel')">ປິດ</button></h4>
       <div class="fgrid">
         <div><label>ສາຂາ</label><select id="planBranch" onchange="renderPlan()"><option value="">ທຸກສາຂາ</option></select></div>
-        <div><label>ແຜນ / ໂຊນ</label><select id="planRoute" onchange="renderPlan()"><option value="">ທຸກແຜນ</option></select></div>
+        <div><label>ແຜນ</label><select id="planRoute" onchange="renderPlan()"><option value="">ທຸກແຜນ</option></select></div>
         <div><label>ຜະລິດຕະພັນ</label><select id="planProd" onchange="renderPlan()"><option value="">ທັງໝົດ</option></select></div>
       </div>
       <input type="hidden" id="planMode" value="day">
@@ -585,7 +585,7 @@ table.stops tr:hover td:last-child{background:var(--card2)}
       </div>
     </div>
     <div class="row head">
-      <input type="search" id="pnSearch" placeholder="ຄົ້ນຫາ ແຜນ / ໂຊນ / ສາຂາ / ລົດ..." aria-label="ຄົ້ນຫາແຜນ" oninput="PL.open='';renderPlanner()">
+      <input type="search" id="pnSearch" placeholder="ຄົ້ນຫາ ແຜນ / ສາຂາ / ລົດ..." aria-label="ຄົ້ນຫາແຜນ" oninput="PL.open='';renderPlanner()">
       <span class="hint" id="pnOff"></span><div class="spacer"></div>
       <button class="fbtn" id="pnFbtn" onclick="togglePanel('pnPanel')"><svg class=i aria-hidden=true><use href=#i-sliders /></svg> ຕົວກອງ</button>
     </div>
@@ -1050,7 +1050,7 @@ function renderHome(){
   const off=!CF().work.includes(dow),debt=DB.deliveries.reduce((x,d)=>x+d.amount-(d.paid||0),0),pct=rows.length?Math.floor(done/rows.length*100):0,allDone=rows.length&&done===rows.length; // floor: 199/200 shows 99%, not 100%
   document.getElementById('homeNote').innerHTML=DB.deliveries.some(isSeedDel)?'<div class="notice">ຕົວເລກລາຍຮັບ/ໜີ້ຄ້າງ ຍັງລວມລາຍການຈັດສົ່ງຕົວຢ່າງ ທີ່ບໍ່ແມ່ນຂໍ້ມູນຈິງ <a onclick="cleanSeed()">ລຶບຂໍ້ມູນຕົວຢ່າງ</a></div>':'';
   // hero: today's plan at a glance
-  document.getElementById('homeDay').textContent='ວັນ'+DOWN[(dow+6)%7]+' · '+t;
+  document.getElementById('homeDay').textContent='ວັນ'+DOWN[(dow+6)%7]+' · '+fmtD(t,1);
   document.getElementById('homeTitle').innerHTML=off?'ມື້ນີ້ເປັນວັນພັກ':rows.length?`ມື້ນີ້ຕ້ອງສົ່ງ <b>${money(rows.length)}</b> ລາຍ`:'ມື້ນີ້ຍັງບໍ່ມີແຜນ';
   document.getElementById('homeSub').textContent=off?'ມື້ນີ້ບໍ່ມີແຜນສົ່ງ':rows.length?'':'ໄປຈັດແຜນ ຫຼື ນຳເຂົ້າແຜນເພື່ອເລີ່ມຕົ້ນ';
   const nz=new Set(rows.map(c=>c.zone).filter(Boolean)).size,T=(l,v,c='')=>`<div class="hstat ${c}"><small>${l}</small><b>${v}</b></div>`;
@@ -1061,14 +1061,14 @@ function renderHome(){
   const K=(k,ic,cls,l,v,foot,sp='')=>`<button class="kpi" data-ui="content" onclick="kgo('${k}')"><div class="kic ${cls}">${ico(ic)}</div><div style="flex:1;min-width:0"><div class="lbl">${l}</div><div class="val ${v&&cls==='red'?'red':''}">${v}</div><div class="foot">${foot}</div>${sp}</div></button>`;
   const hs=homeTrend(),miss=hs.map(x=>x.due-x.done);
   document.getElementById('homeKpi').innerHTML=
-    K('todo','truck',todo?'red':'green','ຍັງບໍ່ສົ່ງມື້ນີ້',money(todo),'ລາຍ',miss.length>1?spark(miss,'red')+'<div class="cap">ພາດສົ່ງ/ວັນ · ຮອດ '+hs[hs.length-1].d.slice(8)+'/'+hs[hs.length-1].d.slice(5,7)+'</div>':'')+
+    K('todo','truck',todo?'red':'green','ຍັງບໍ່ສົ່ງມື້ນີ້',money(todo),'ລາຍ',miss.length>1?spark(miss,'red')+'<div class="cap">ພາດສົ່ງ/ວັນ · ຮອດ '+fmtD(hs[hs.length-1].d)+'</div>':'')+
     K('noDay','hole',u.noDay.length?'red':'green','ຍັງບໍ່ເຂົ້າແຜນ',money(u.noDay.length),u.offd.length?'ລາຍ · ວັນພັກ ຕ້ອງຍ້າຍ '+money(u.offd.length):'ລາຍ')+
     K('over','clock',u.over.length?'amber':'green','ເກີນກຳນົດ',money(u.over.length),'ລາຍ')+
     K('debt','wallet',debt?'red':'green','ໜີ້ຄ້າງຊຳລະ',money(debt),'ກີບ');
   const by={};rows.forEach(c=>{if(!st(c)){const b=c.branch||'-';by[b]=(by[b]||0)+1;}});
   document.getElementById('homeBars').innerHTML=rows.length?(Object.keys(by).length?barChart(Object.fromEntries(Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,8))):(allDone?`<div class="empty">${ico('check-circle')}ສົ່ງຄົບທຸກລາຍໃນແຜນມື້ນີ້ແລ້ວ</div>`:`<div class="empty">ເລື່ອນ/ຍົກເລີກ ${money(rows.length-done)} ລາຍ</div>`)):'<div class="empty">ມື້ນີ້ບໍ່ມີລູກຄ້າໃນແຜນ</div>';
-  const wk=WD().map(d=>[d,DB.customers.filter(c=>c.day===d&&c.freq>0).length]),mx=Math.max(1,...wk.map(x=>x[1]));
-  const td=DOWN[(dow+6)%7];document.getElementById('homeWeek').innerHTML=wk.map(([d,n])=>`<div class="bar-row${d===td?' today':''}"><div class="name">${d===td?d+' · ມື້ນີ້':'ວັນ'+d}</div><div class="bar-track">${n?`<div class="bar-fill" style="width:${Math.max(6,n/mx*100)}%">${money(n)}</div>`:'<span class="z">0</span>'}</div></div>`).join('');
+  const wk=WD().map(d=>[d,DB.customers.filter(c=>hasDay(c)&&c.day===d).length]),mx=Math.max(1,...wk.map(x=>x[1]));
+  const td=DOWN[(dow+6)%7];document.getElementById('homeWeek').innerHTML=wk.map(([d,n])=>`<div class="bar-row${d===td?' today':''}"><div class="name">ວັນ${d}${d===td?' · ມື້ນີ້':''}</div><div class="bar-track">${n?`<div class="bar-fill" style="width:${Math.max(6,n/mx*100)}%">${money(n)}</div>`:'<span class="z">0</span>'}</div></div>`).join('');
   const ul=[...u.over.slice(0,5).map(o=>[o.c,'<span class="tag partial">ເກີນ '+o.d+' ມື້</span>']),...u.noDay.slice(0,5).map(c=>[c,'<span class="tag unpaid">ຍັງບໍ່ເຂົ້າແຜນ</span>'])].slice(0,5);
   document.getElementById('homeUrgN').textContent=money(u.total);
   document.getElementById('homeUrg').innerHTML=ul.length?`<div class="tbl-wrap"><table><tbody>${ul.map(([c,w])=>`<tr><td>${cn(c)}<div class="hint">${esc(c.branch)||'-'}</div></td><td class="num">${w}</td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">${ico('check-circle')}ບໍ່ມີລູກຄ້າຕົກຫຼົ່ນ</div>`;
@@ -1097,12 +1097,12 @@ function renderCustomers(){
   const debtMap=custDebtMap();
   const base0=DB.customers.filter(c=>((c.name||'')+(c.phone||'')+(c.zone||'')+(c.village||'')+(c.id||'')).toLowerCase().includes(q)&&(!ft||c.type===ft)&&(!fv||c.vehicle===fv)&&(!fb||c.branch===fb)&&(!fp||c.prod===fp)&&(!fm||custIssues(c).some(i=>i[0]===fm)));
   const gc={};base0.forEach(c=>{const k=custGroup(c);gc[k]=(gc[k]||0)+1;});const nBad=base0.filter(c=>custIssues(c).length).length;
-  document.getElementById('custSum').innerHTML=base0.length?Object.entries(GRP_NAME).filter(([k])=>gc[k]).map(([k,n])=>`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCustGrp('${k}')" onkeydown="if(event.key==='Enter')this.click()">${n} <b class="${k===fg?'blue':k.endsWith('_out')||k==='off'?'red':''}">${money(gc[k])}</b></a>`).join('')+(nBad?`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCq('bad')" onkeydown="if(event.key==='Enter')this.click()">ຂໍ້ມູນບໍ່ຄົບ <b class="red">${money(nBad)}</b></a>`:''):'';
+  document.getElementById('custSum').innerHTML=base0.length?Object.entries(GRP_NAME).filter(([k])=>gc[k]).map(([k,n])=>`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCustGrp('${k}')" onkeydown="if(event.key==='Enter')this.click()">${n} <b class="${k===fg?'blue':k.endsWith('_out')||k==='off'||k==='noName'?'red':''}">${money(gc[k])}</b></a>`).join('')+(nBad?`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCq('bad')" onkeydown="if(event.key==='Enter')this.click()">ຂໍ້ມູນບໍ່ຄົບ <b class="red">${money(nBad)}</b></a>`:''):'';
   const base=fg?base0.filter(c=>custGroup(c)===fg):base0;
-  const free=base.filter(notPlanned),offl=base.filter(offPlanned),withDebt=base.filter(c=>(debtMap[c.id]||0)>0),bad=base.filter(c=>custIssues(c).length),fresh=free.filter(isNewCust);
-  document.getElementById('custChips').innerHTML=chipHtml([['all','ທັງໝົດ',base.length],['free','ຍັງບໍ່ເຂົ້າແຜນ',free.length],['new','ລູກຄ້າໃໝ່ ຍັງບໍ່ເຂົ້າແຜນ',fresh.length],['off','ວັນພັກ · ຕ້ອງຍ້າຍວັນ',offl.length],['bad','ຂໍ້ມູນບໍ່ຄົບ',bad.length],['debt','ມີໜີ້ຄ້າງ',withDebt.length]],CQ,'setCq');
+  const free=base.filter(notPlanned),offl=base.filter(offPlanned),noNm=base.filter(c=>planState(c)==='noName'),withDebt=base.filter(c=>(debtMap[c.id]||0)>0),bad=base.filter(c=>custIssues(c).length),fresh=free.filter(isNewCust);
+  document.getElementById('custChips').innerHTML=chipHtml([['all','ທັງໝົດ',base.length],['free','ຍັງບໍ່ເຂົ້າແຜນ',free.length],['new','ລູກຄ້າໃໝ່ ຍັງບໍ່ເຂົ້າແຜນ',fresh.length],['noName','ຍັງບໍ່ມີຊື່ແຜນ',noNm.length],['off','ວັນພັກ · ຕ້ອງຍ້າຍວັນ',offl.length],['bad','ຂໍ້ມູນບໍ່ຄົບ',bad.length],['debt','ມີໜີ້ຄ້າງ',withDebt.length]],CQ,'setCq');
   const rxl=recentBuys();if(CQ==='off')offl.sort((a,b)=>((rxl[b.id]||{}).last||'').localeCompare((rxl[a.id]||{}).last||''));if(CQ==='free'||CQ==='new')free.sort((a,b)=>((rxl[b.id]||{}).last||'').localeCompare((rxl[a.id]||{}).last||''));
-  const all0=CQ==='free'?free:CQ==='off'?offl:CQ==='debt'?withDebt:CQ==='bad'?bad:CQ==='new'?fresh.sort((a,b)=>regDateOf(b).localeCompare(regDateOf(a))):base,showIss=CQ==='bad'||!!fm,showNew=CQ==='new',showFu=CQ==='free'||CQ==='new'||CQ==='off';
+  const all0=CQ==='free'?free:CQ==='off'?offl:CQ==='noName'?noNm:CQ==='debt'?withDebt:CQ==='bad'?bad:CQ==='new'?fresh.sort((a,b)=>regDateOf(b).localeCompare(regDateOf(a))):base,showIss=CQ==='bad'||!!fm,showNew=CQ==='new',showFu=CQ==='free'||CQ==='new'||CQ==='off';
   const fc={};if(showFu)all0.forEach(c=>{const k=fuKey(c);fc[k]=(fc[k]||0)+1;});
   const all=showFu&&FQ!=='all'?all0.filter(c=>fuKey(c)===FQ):all0;window.__custRows=all;
   document.getElementById('custNote').innerHTML=CQ==='bad'?`<div class="notice">ມາດຕະຖານ: ລູກຄ້າທຸກລາຍຕ້ອງມີ ${REQ_FIELDS.filter(x=>CF().req.includes(x[0])).map(x=>x[1]).join(' · ')} — ປ່ຽນໄດ້ທີ່ <a onclick="go('settings','setGeneral')">ຕັ້ງຄ່າ → ທົ່ວໄປ</a></div>`:CQ==='new'?`<div class="notice">ລູກຄ້າທີ່ລົງທະບຽນ ຫຼື ເພີ່ມເຂົ້າລະບົບບໍ່ເກີນ ${esc(CF().newDays)} ມື້ ແລະ ຍັງບໍ່ມີວັນສົ່ງ — ກົດ "ຈັດເຂົ້າແຜນ" ເພື່ອກຳນົດແຜນ ແລະ ວັນ</div>`:'';
@@ -1115,18 +1115,18 @@ function renderCustomers(){
   t.innerHTML=`<thead><tr><th>ຊື່ລູກຄ້າ</th><th>ປະເພດ</th><th>ແຜນ / ວັນ</th><th>ເບີ</th><th class="opt">ຜະລິດຕະພັນ</th><th class="opt">ລົດ</th><th class="num opt">ຖ້ຽວ</th><th class="num">ໜີ້ຄ້າງ</th><th></th></tr></thead><tbody>`+
    rows.map(c=>{
      const dn=DB.deliveries.filter(d=>d.customerId===c.id).length,owe=debtMap[c.id]||0;
-     const rb=showFu&&rxl[c.id],fu=showFu&&FU()[c.id];return `<tr><td>${cn(c)}${rb?` <span class="tag partial">ຊື້ ${rb.n} ຄັ້ງ · ລ່າສຸດ ${rb.last.slice(8)}/${rb.last.slice(5,7)}</span>`:''}${showFu?` <span class="tag ${FU_CLS[fuKey(c)]}">${FU_ST[fuKey(c)]}${fu&&fu.d?' · '+esc(String(fu.d).slice(8))+'/'+esc(String(fu.d).slice(5,7)):''}</span>`:''}${fu&&fu.n?`<div class="hint"><svg class=i aria-hidden=true><use href=#i-note /></svg> ${esc(fu.n)}</div>`:''}<div class="hint">${esc([c.branch,GRP_NAME[custGroup(c)]].filter(Boolean).join(' · '))}${showNew?' · ລົງທະບຽນ '+esc(regDateOf(c)):''}</div>${showIss?`<div style="margin-top:3px">${custIssues(c).map(i=>`<span class="tag partial" style="margin:1px 3px 1px 0">${i[1]}</span>`).join('')}</div>`:''}</td><td><span class="tag ${typeCls(c.type)}">${esc(typeName(c.type)||'-')}</span></td>
-       <td>${offDay(c)?'<span class="tag partial">ວັນພັກ — ຕ້ອງຍ້າຍວັນ</span>':hasDay(c)?esc(c.zone||'-')+' · '+c.day:c.mode?(c.mode==='special'?'ນັດພິເສດ':'ຮັບເອງ'):'<span class="tag unpaid">ຍັງບໍ່ເຂົ້າແຜນ</span>'}</td><td>${esc(c.phone)||'-'}</td><td class="opt">${esc(c.prod||'-')}</td><td class="opt">${esc(c.vehicle||RV()[c.zone]||'-')}</td>
+     const rb=showFu&&rxl[c.id],fu=showFu&&FU()[c.id];return `<tr><td>${cn(c)}${rb?` <span class="tag partial">ຊື້ ${rb.n} ຄັ້ງ · ລ່າສຸດ ${fmtD(rb.last)}</span>`:''}${showFu?` <span class="tag ${FU_CLS[fuKey(c)]}">${FU_ST[fuKey(c)]}${fu&&fu.d?' · '+esc(fmtD(fu.d)):''}</span>`:''}${fu&&fu.n?`<div class="hint"><svg class=i aria-hidden=true><use href=#i-note /></svg> ${esc(fu.n)}</div>`:''}<div class="hint">${esc([c.branch,GRP_NAME[custGroup(c)]].filter(Boolean).join(' · '))}${showNew?' · ລົງທະບຽນ '+esc(regDateOf(c)):''}</div>${showIss?`<div style="margin-top:3px">${custIssues(c).map(i=>`<span class="tag partial" style="margin:1px 3px 1px 0">${i[1]}</span>`).join('')}</div>`:''}</td><td><span class="tag ${typeCls(c.type)}">${esc(typeName(c.type)||'-')}</span></td>
+       <td>${(s=>s==='in'||s==='self'?esc(planTxt(c)):`<span class="tag ${s==='noDay'?'unpaid':'partial'}">${esc(planTxt(c))}</span>`)(planState(c))}</td><td>${esc(c.phone)||'-'}</td><td class="opt">${esc(c.prod||'-')}</td><td class="opt">${esc(c.vehicle||(c.zone?vehLbl(c.zone):'-'))}</td>
        <td class="num opt">${dn}</td><td class="num" style="color:${owe>0?'var(--red)':'var(--muted)'};font-weight:${owe>0?700:400}">${money(owe)}</td>
-       <td><div class="actions">${showFu?`<button class="icon-btn" onclick="openFollow(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-clipboard /></svg> ຕິດຕາມ</button>`:''}<button class="icon-btn" onclick="openCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ${showNew?'ຈັດເຂົ້າແຜນ':showIss?'ເຕີມຂໍ້ມູນ':'ແກ້ໄຂ'}</button>
+       <td><div class="actions">${showFu?`<button class="icon-btn" onclick="openFollow(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-clipboard /></svg> ຕິດຕາມ</button>`:''}<button class="icon-btn" onclick="openCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ${showNew||CQ==='noName'?'ຈັດເຂົ້າແຜນ':showIss?'ເຕີມຂໍ້ມູນ':'ແກ້ໄຂ'}</button>
        <button class="icon-btn del" onclick="delCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-trash /></svg> ລຶບ</button></div></td></tr>`;}).join('')+
    (all.length>rows.length?`<tr><td colspan="9" class="empty">ສະແດງ ${rows.length} ຈາກ ${all.length} ລາຍ — ໃຊ້ຊ່ອງຄົ້ນຫາ/ຕົວກອງ</td></tr>`:'')+`</tbody>`;
 }
 function exportCustomers(){const rows=window.__custRows||[];if(!rows.length){toast('ບໍ່ມີລູກຄ້າໃນລາຍການນີ້ໃຫ້ສົ່ງອອກ');return;}
-  csvDownload(rows,'customers-'+({all:'all',free:'unplanned',new:'new-unplanned',off:'day-off',bad:'incomplete',debt:'debt'}[CQ]||'list')+'-'+today(),[['ກຸ່ມ',c=>GRP_NAME[custGroup(c)]],['ຕິດຕາມ',c=>hasDay(c)||c.mode?'':FU_ST[fuKey(c)]],['ບັນທຶກຕິດຕາມ',c=>(FU()[c.id]||{}).n||''],['ວັນຕິດຕາມ',c=>(FU()[c.id]||{}).d||''],['ຂາດຂໍ້ມູນ',c=>custIssues(c).map(i=>i[1]).join(' · ')],['ລົງທະບຽນ',regDateOf]]);}
+  csvDownload(rows,'customers-'+({all:'all',free:'unplanned',new:'new-unplanned',off:'day-off',noName:'no-plan-name',bad:'incomplete',debt:'debt'}[CQ]||'list')+'-'+today(),[['ກຸ່ມ',c=>GRP_NAME[custGroup(c)]],['ຕິດຕາມ',c=>hasDay(c)||c.mode?'':FU_ST[fuKey(c)]],['ບັນທຶກຕິດຕາມ',c=>(FU()[c.id]||{}).n||''],['ວັນຕິດຕາມ',c=>(FU()[c.id]||{}).d||''],['ຂາດຂໍ້ມູນ',c=>custIssues(c).map(i=>i[1]).join(' · ')],['ລົງທະບຽນ',regDateOf]]);}
 /* customer groups: old/new × in plan/not, plus Sunday-day and self-pickup (all separable for follow-up) */
-const GRP_NAME={old_in:'ເກົ່າ · ໃນແຜນ',old_out:'ເກົ່າ · ຍັງບໍ່ເຂົ້າແຜນ',new_in:'ໃໝ່ · ໃນແຜນ',new_out:'ໃໝ່ · ຍັງບໍ່ເຂົ້າແຜນ',off:'ວັນພັກ · ຕ້ອງຍ້າຍວັນ',self:'ຮັບເອງ / ນັດພິເສດ'};
-function custGroup(c){if(c.mode&&!hasDay(c))return 'self';if(offDay(c))return 'off';return (isNewCust(c)?'new':'old')+(hasDay(c)?'_in':'_out');}
+const GRP_NAME={old_in:'ເກົ່າ · ໃນແຜນ',old_out:'ເກົ່າ · ຍັງບໍ່ເຂົ້າແຜນ',new_in:'ໃໝ່ · ໃນແຜນ',new_out:'ໃໝ່ · ຍັງບໍ່ເຂົ້າແຜນ',noName:'ຍັງບໍ່ມີຊື່ແຜນ',off:'ວັນພັກ · ຕ້ອງຍ້າຍວັນ',self:'ຮັບເອງ / ນັດພິເສດ'}; // same words as PST_NAME
+function custGroup(c){const s=planState(c);return s==='in'||s==='noDay'?(isNewCust(c)?'new':'old')+(s==='in'?'_in':'_out'):s;}
 function setCustGrp(k){const s=document.getElementById('custGrp');s.value=s.value===k?'':k;CQ='all';renderCustomers();}
 /* follow-up of customers not in a plan: status + note + date per customer (DB.fu; stays in the CRM, never sent to Nani) */
 const FU_ST={todo:'ຍັງບໍ່ໄດ້ໂທ',wait:'ໂທແລ້ວ ລໍຖ້າ',ok:'ຕົກລົງແລ້ວ ລໍໃສ່ວັນ',no:'ບໍ່ຕ້ອງການ'},FU_CLS={todo:'unpaid',wait:'partial',ok:'paid',no:''};
@@ -1138,7 +1138,7 @@ function openFollow(id){const c=DB.customers.find(x=>x.id===id);if(!c)return;con
   showModal('ຕິດຕາມ · '+esc(c.name),`<p class="hint" style="margin:0 0 10px">${c.phone?`${esc(c.phone)} · <a href="tel:${esc(telNo(c.phone))}">ໂທ</a>`:'ບໍ່ມີເບີໂທ'}${c.branch?' · '+esc(c.branch):''}</p>
     <div class="field"><label for="fu_s">ສະຖານະ</label><select id="fu_s">${Object.entries(FU_ST).map(([k,n])=>`<option value="${k}" ${k===fuKey(c)?'selected':''}>${n}</option>`).join('')}</select></div>
     <div class="field"><label for="fu_n">ບັນທຶກ</label><textarea id="fu_n" rows="3" maxlength="300" placeholder="ຕົວຢ່າງ: ໃຫ້ໂທຄືນວັນຈັນ">${esc(f.n||'')}</textarea></div>
-    ${f.d?`<p class="hint" style="margin:0">ຕິດຕາມລ່າສຸດ ${esc(f.d)}</p>`:''}<p class="hint" style="margin:6px 0 0">ເລືອກ "ຕົກລົງແລ້ວ ລໍໃສ່ວັນ" ແລ້ວຈະເປີດໜ້າແກ້ໄຂລູກຄ້າ ໃຫ້ໃສ່ແຜນ ແລະ ວັນສົ່ງ · ໃສ່ວັນແລ້ວ ລູກຄ້າຈະອອກຈາກລາຍການນີ້ເອງ</p>`,()=>{
+    ${f.d?`<p class="hint" style="margin:0">ຕິດຕາມລ່າສຸດ ${esc(fmtD(f.d,1))}</p>`:''}<p class="hint" style="margin:6px 0 0">ເລືອກ "ຕົກລົງແລ້ວ ລໍໃສ່ວັນ" ແລ້ວຈະເປີດໜ້າແກ້ໄຂລູກຄ້າ ໃຫ້ໃສ່ແຜນ ແລະ ວັນສົ່ງ · ໃສ່ວັນແລ້ວ ລູກຄ້າຈະອອກຈາກລາຍການນີ້ເອງ</p>`,()=>{
     const s=val('fu_s'),n=val('fu_n').trim().slice(0,300),bak=FU()[c.id];
     if(s==='todo'&&!n)delete FU()[c.id];else FU()[c.id]={s,n,d:today()};
     save();renderAll();toast('ບັນທຶກການຕິດຕາມແລ້ວ',()=>{if(bak)FU()[c.id]=bak;else delete FU()[c.id];save();renderAll();});
@@ -1151,7 +1151,7 @@ function phoneOk(v){return /^\+856(20\d{8}|30\d{7}|21\d{6})$/.test(telNo(v||''))
 function custIssues(c){const out=[];for(const f of CF().req){
   if(f==='phone'){if(!c.phone)out.push([f,'ບໍ່ມີເບີໂທ']);else if(!phoneOk(c.phone))out.push([f,'ເບີໂທບໍ່ຖືກ']);}
   else if(f==='geo'){if(!c.lat||!c.lng)out.push([f,'ບໍ່ມີພິກັດ']);else if(c.lat<13.9||c.lat>22.6||c.lng<100||c.lng>107.8)out.push([f,'ພິກັດຢູ່ນອກລາວ']);}
-  else if(f==='plan'){if(!c.mode){if(!hasDay(c))out.push([f,offDay(c)?'ວັນສົ່ງເປັນວັນພັກ':'ບໍ່ມີວັນສົ່ງ']);else if(!c.zone)out.push([f,'ບໍ່ມີຊື່ແຜນ']);}}
+  else if(f==='plan'){const s=planState(c);if(s==='noDay')out.push([f,'ບໍ່ມີວັນສົ່ງ']);else if(s==='off')out.push([f,'ວັນສົ່ງເປັນວັນພັກ']);else if(s==='noName')out.push([f,PST_NAME.noName]);}
   else if(f==='tank'){if(!(c.tank>0))out.push([f,'ບໍ່ມີຈຳນວນຖັງ']);}
   else if(!c[f]){const l=(REQ_FIELDS.find(x=>x[0]===f)||[f,f])[1];out.push([f,'ບໍ່ມີ'+l]);}}
   return out;}
@@ -1167,14 +1167,14 @@ function openCustomer(id){
   const c=id?custById(id):{id:'',name:'',phone:'',type:'house',zone:'',village:'',vehicle:'',driver:'',note:''};
   const fd=c.mode==='pickup'?'':c.day; // ຮັບເອງ has no delivery day: don't pre-select a leftover one (saving with a day would turn the customer into a stop)
   showModal(id?'ແກ້ໄຂລູກຄ້າ':'ເພີ່ມລູກຄ້າໃໝ່',`
-    <div class="field"><label>ຊື່ລູກຄ້າ *</label><input id="f_name" value="${esc(c.name)}"></div>
+    <div class="field"><label for="f_name">ຊື່ລູກຄ້າ *</label><input id="f_name" value="${esc(c.name)}"><div class="hint" id="f_name_err" role="alert"></div></div>
     <div class="frow">
       <div class="field"><label>ປະເພດລູກຄ້າ</label><select id="f_type">${TYPES.map(t=>`<option value="${t.id}" ${c.type===t.id?'selected':''}>${t.name}</option>`).join('')}</select></div>
       <div class="field"><label>ເບີໂທ</label><input id="f_phone" type="tel" inputmode="tel" autocomplete="off" value="${esc(c.phone)}"></div>
     </div>
     <div class="frow">
       <div class="field"><label>ສາຂາ</label><select id="f_branch"><option value="">-</option>${[...new Set(branches().concat(c.branch||[]))].sort().map(b=>`<option ${b===(c.branch||(id?'':CF().hq))?'selected':''}>${esc(b)}</option>`).join('')}</select></div>
-      <div class="field"><label>ແຜນ / ໂຊນ</label><input id="f_zone" list="zoneList" autocomplete="off" value="${esc(c.zone)}"><datalist id="zoneList">${[...new Set(DB.customers.map(x=>x.zone).filter(Boolean))].sort().map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
+      <div class="field"><label for="f_zone">ຊື່ແຜນ</label><input id="f_zone" list="zoneList" autocomplete="off" value="${esc(c.zone)}"><datalist id="zoneList">${[...new Set(DB.customers.map(x=>x.zone).filter(Boolean))].sort().map(z=>`<option value="${esc(z)}">`).join('')}</datalist></div>
     </div>
     <div class="frow">
       <div class="field"><label>ບ້ານ / ທີ່ຢູ່</label><input id="f_village" value="${esc(c.village)}"></div>
@@ -1196,7 +1196,7 @@ function openCustomer(id){
         <div class="field"><label for="f_tank">ຖັງ/ຮອບ</label><input id="f_tank" type="number" min="0" value="${c.tank||''}"></div>
         <div class="field"><label for="f_seq">ລຳດັບຈຸດສົ່ງ</label><input id="f_seq" type="number" min="0" value="${c.seq||''}"></div>
         <div class="field"><label for="f_lat">ພິກັດ Lat</label><input id="f_lat" inputmode="decimal" value="${c.lat||''}"></div>
-        <div class="field"><label for="f_lng">ພິກັດ Lng</label><input id="f_lng" inputmode="decimal" value="${c.lng||''}"></div>
+        <div class="field"><label for="f_lng">ພິກັດ Lng</label><input id="f_lng" inputmode="decimal" value="${c.lng||''}"><div class="hint" id="f_geo_err" role="alert"></div></div>
         <div class="field"><label for="f_bottles">ຕຸກຢູ່ລູກຄ້າ</label><input id="f_bottles" type="number" min="0" value="${c.bottles||''}"></div>
         <div class="field"><label for="f_debt">ໜີ້ລະບົບຂາຍ (ກີບ)</label><input id="f_debt" type="number" min="0" value="${c.debt||''}"></div>
         <div class="field"><label for="f_time">ເວລາສະດວກຮັບ</label><input id="f_time" value="${esc(c.timeWin)}"></div>
@@ -1204,8 +1204,9 @@ function openCustomer(id){
         <div class="field"><label for="f_reg">ວັນລົງທະບຽນ</label><input id="f_reg" type="date" value="${esc(c.regDate||'')}"></div>
       </div></details>
   `,()=>{
-    const name=val('f_name').trim();if(!name){toast('ກະລຸນາປ້ອນຊື່ລູກຄ້າ');return false;}
-    const la=val('f_lat').trim(),ln=val('f_lng').trim();if((la&&(isNaN(+la)||Math.abs(+la)>90))||(ln&&(isNaN(+ln)||Math.abs(+ln)>180))){document.querySelector('.more-fields').open=true;toast('ພິກັດບໍ່ຖືກ: Lat ຕ້ອງຢູ່ -90 ຫາ 90, Lng ຕ້ອງຢູ່ -180 ຫາ 180');document.getElementById('f_lat').focus();return false;}
+    const err=(id,t,f)=>{['f_name_err','f_geo_err'].forEach(x=>document.getElementById(x).textContent='');document.getElementById(id).textContent=t;document.getElementById(f).focus();return false;}; // same pattern as the branch form: message under the field, typed values kept
+    const name=val('f_name').trim();if(!name)return err('f_name_err','ໃສ່ຊື່ລູກຄ້າກ່ອນບັນທຶກ','f_name');
+    const la=val('f_lat').trim(),ln=val('f_lng').trim();if((la&&(isNaN(+la)||Math.abs(+la)>90))||(ln&&(isNaN(+ln)||Math.abs(+ln)>180))){document.querySelector('.more-fields').open=true;return err('f_geo_err','ພິກັດບໍ່ຖືກ: Lat ຕ້ອງຢູ່ -90 ຫາ 90, Lng ຕ້ອງຢູ່ -180 ຫາ 180','f_lat');}
     const obj={id:id||uid('C'),name,type:val('f_type'),phone:val('f_phone'),zone:val('f_zone'),
       village:val('f_village'),vehicle:val('f_veh'),driver:val('f_driver'),note:val('f_note'),
       day:val('f_day'),freq:+val('f_freq')||(isWork(val('f_day'))?1:0),branch:val('f_branch'),mode:isWork(val('f_day'))?'':(c.mode||''),prod:val('f_prod'),district:val('f_district'),tier:val('f_tier'),tank:+val('f_tank')||0,seq:+val('f_seq')||0,lat:+la||0,lng:+ln||0,bottles:+val('f_bottles')||0,debt:+val('f_debt')||0,timeWin:val('f_time'),seg:val('f_seg'),regDate:val('f_reg'),
@@ -1216,7 +1217,7 @@ function openCustomer(id){
 }
 function delCustomer(id){const c=custById(id);const n=DB.deliveries.filter(d=>d.customerId===id).length;
   if(!confirm(`ລຶບລູກຄ້າ "${c.name}"?`+(n?`\n(ມີປະຫວັດຈັດສົ່ງ ${n} ຄັ້ງ ຈະບໍ່ຖືກລຶບ ແຕ່ຈະບໍ່ຜູກກັບລູກຄ້ານີ້)`:'')))return;
-  DB.customers=DB.customers.filter(x=>x.id!==id);if(DB.fu)delete DB.fu[id];save();renderAll();toast('ລຶບແລ້ວ');}
+  const undo=snapAll();DB.customers=DB.customers.filter(x=>x.id!==id);if(DB.fu)delete DB.fu[id];save();renderAll();toast(`ລຶບລູກຄ້າ "${c.name}" ແລ້ວ`,undo);}
 
 /* ============ DELIVERIES ============ */
 function renderDeliveries(){
@@ -1224,7 +1225,7 @@ function renderDeliveries(){
   const fm=document.getElementById('delMonth').value, fp=document.getElementById('delPay').value;
   const mSel=document.getElementById('delMonth');
   const ms=[...new Set(DB.deliveries.map(d=>(d.date||'').slice(0,7)))].filter(Boolean).sort();
-  mSel.innerHTML=`<option value="">ທຸກເດືອນ</option>`+ms.map(m=>`<option ${m===fm?'selected':''}>${m}</option>`).join('');
+  mSel.innerHTML=`<option value="">ທຸກເດືອນ</option>`+ms.map(m=>`<option value="${esc(m)}" ${m===fm?'selected':''}>${esc(m.slice(5)+'/'+m.slice(0,4))}</option>`).join('');
   let rows=DB.deliveries.filter(d=>{
     const hit=((d.customer||'')+d.vehicle+(d.driver||'')).toLowerCase().includes(q);
     return hit&&(!fm||(d.date||'').startsWith(fm))&&(!fp||d.pay===fp);
@@ -1236,7 +1237,7 @@ function renderDeliveries(){
    (rows.length?rows.map(d=>{
      const it=d.items;const pc=d.pay==='paid'?'paid':d.pay==='partial'?'partial':'unpaid';
      const pl=d.pay==='paid'?'ຈ່າຍແລ້ວ':d.pay==='partial'?`ບາງສ່ວນ (${money(d.paid)})`:'ຄ້າງຊຳລະ';
-     return `<tr><td>${d.date}</td><td><b>${esc(d.customer||'-')}</b></td><td>${esc(d.vehicle)}</td><td>${esc(d.driver||'-')}</td>
+     return `<tr><td>${esc(fmtD(d.date,1))}</td><td><b>${esc(d.customer||'-')}</b></td><td>${esc(d.vehicle)}</td><td>${esc(d.driver||'-')}</td>
        <td class="num">${d.round||1}</td><td class="num">${it.glass||''}</td><td class="num">${it.house||''}</td>
        <td class="num">${it.org||''}</td><td class="num">${it.ml250||''}</td><td class="num">${it.pack||''}</td>
        <td class="num" style="font-weight:700">${money(d.amount)}</td>
@@ -1298,7 +1299,7 @@ function calcDel(){const box=document.getElementById('calcAmt');if(!box)return;c
   if(val('f_pay')==='paid')document.getElementById('f_paid').value=a;}
 function payChanged(){const p=val('f_pay');const el=document.getElementById('f_paid');const items={};PRODUCTS.forEach(x=>items[x.id]=+val('q_'+x.id)||0);const a=calcAmount(items);
   if(p==='paid')el.value=a;else if(p==='unpaid')el.value=0;}
-function delDelivery(id){if(!confirm('ລຶບລາຍການຈັດສົ່ງນີ້?'))return;DB.deliveries=DB.deliveries.filter(x=>x.id!==id);save();renderAll();toast('ລຶບແລ້ວ');}
+function delDelivery(id){if(!confirm('ລຶບລາຍການຈັດສົ່ງນີ້?'))return;const undo=snapAll();DB.deliveries=DB.deliveries.filter(x=>x.id!==id);save();renderAll();toast('ລຶບລາຍການຈັດສົ່ງແລ້ວ',undo);}
 
 /* ============ PAYMENTS ============ */
 function renderPayments(){
@@ -1331,7 +1332,7 @@ function renderTeam(){
     (DB.employees.length?'':`<tr><td colspan="7" class="empty">ຍັງບໍ່ມີພະນັກງານ<br><button class="btn sm" onclick="document.getElementById('importFile').click()">ນຳເຂົ້າທີມງານ</button> <button class="btn sm" onclick="openEmp()">+ ເພີ່ມພະນັກງານ</button></td></tr>`)+DB.employees.map(e=>`<tr><td>${esc(e.id)}</td><td><b>${esc(e.name)}</b></td><td>${esc(e.nick||'')}</td><td>${esc(e.role||'')}</td><td>${esc(e.vehicle||'')}</td><td>${esc(e.status||'')}</td>
       <td><div class="actions"><button class="icon-btn" onclick="openEmp(${js(e.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ແກ້ໄຂ</button><button class="icon-btn del" onclick="delEmp(${js(e.id)})"><svg class=i aria-hidden=true><use href=#i-trash /></svg> ລຶບ</button></div></td></tr>`).join('')+`</tbody>`;
   document.getElementById('vehCount').textContent=DB.vehicles.length+' ຄັນ';
-  document.getElementById('vehTable').innerHTML=`<thead><tr><th>ທະບຽນ</th><th>ປະເພດ</th><th>ໂຊເຟີ</th><th>ຜູ້ຊ່ວຍ</th><th>ຄວາມຈຸ / ຮອບ</th><th></th></tr></thead><tbody>`+
+  document.getElementById('vehTable').innerHTML=`<thead><tr><th>ທະບຽນ</th><th>ປະເພດ</th><th>ຄົນຂັບ</th><th>ຜູ້ຊ່ວຍ</th><th>ຄວາມຈຸ / ຮອບ</th><th></th></tr></thead><tbody>`+
     (DB.vehicles.length?'':`<tr><td colspan="6" class="empty">ຍັງບໍ່ມີລົດ<br><button class="btn sm" onclick="document.getElementById('importFile').click()">ນຳເຂົ້າທີມງານ</button> <button class="btn sm" onclick="openVeh()">+ ເພີ່ມລົດ</button></td></tr>`)+DB.vehicles.map(v=>`<tr><td><b>${esc(v.id)}</b></td><td>${esc(v.type||'')}</td><td>${esc(v.driver||'')}</td><td>${esc(v.helper||'')}</td><td>${esc(capTxt(v))}</td>
       <td><div class="actions"><button class="icon-btn" onclick="openVeh(${js(v.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ແກ້ໄຂ</button><button class="icon-btn del" onclick="delVeh(${js(v.id)})"><svg class=i aria-hidden=true><use href=#i-trash /></svg> ລຶບ</button></div></td></tr>`).join('')+`</tbody>`;
   document.getElementById('rateEditor').innerHTML=PRODUCTS.map(p=>`<div class="frow"><div class="field"><label for="rn_${p.id}">ຊື່ສິນຄ້າ</label><input id="rn_${p.id}" value="${esc(p.name)}"></div><div class="field"><label for="r_${p.id}">ລາຄາ (ກີບ)</label><input type="number" min="0" id="r_${p.id}" value="${DB.rates[p.id]}"></div></div>`).join('');
@@ -1346,12 +1347,12 @@ function openEmp(id){const e=id?DB.employees.find(x=>x.id===id):{id:'',name:'',n
    ()=>{const name=val('f_name').trim();if(!name){toast('ປ້ອນຊື່');return false;}
      const o={id:id||uid('E'),name,nick:val('f_nick'),role:val('f_role'),vehicle:val('f_veh'),status:val('f_status')};
      if(id)Object.assign(DB.employees.find(x=>x.id===id),o);else DB.employees.push(o);save();renderAll();toast('ບັນທຶກແລ້ວ ✓');});}
-function delEmp(id){const n=Object.values(RO()).filter(v=>v===id).length;if(!confirm('ລຶບພະນັກງານ?'+(n?` ຮັບຜິດຊອບ ${n} ແຜນຢູ່ ແຜນເຫຼົ່ານັ້ນຈະບໍ່ມີຜູ້ຮັບຜິດຊອບ`:'')))return;Object.keys(RO()).forEach(z=>{if(RO()[z]===id)delete RO()[z];});DB.employees=DB.employees.filter(x=>x.id!==id);save();renderAll();}
+function delEmp(id){const n=Object.values(RO()).filter(v=>v===id).length;if(!confirm('ລຶບພະນັກງານ?'+(n?` ຮັບຜິດຊອບ ${n} ແຜນຢູ່ ແຜນເຫຼົ່ານັ້ນຈະບໍ່ມີຜູ້ຮັບຜິດຊອບ`:'')))return;const undo=snapAll();Object.keys(RO()).forEach(z=>{if(RO()[z]===id)delete RO()[z];});DB.employees=DB.employees.filter(x=>x.id!==id);save();renderAll();toast('ລຶບພະນັກງານແລ້ວ',undo);}
 function openVeh(id){const v=id?DB.vehicles.find(x=>x.id===id):{id:'',type:'',driver:'',helper:''};
   showModal(id?'ແກ້ໄຂລົດ':'ເພີ່ມລົດ',`
    <div class="field"><label>ທະບຽນລົດ *</label><input id="f_id" value="${esc(v.id)}"></div>
    <div class="field"><label>ປະເພດ</label><input id="f_type" value="${esc(v.type)}"></div>
-   <div class="frow"><div class="field"><label>ໂຊເຟີ</label><input id="f_driver" value="${esc(v.driver)}"></div>
+   <div class="frow"><div class="field"><label>ຄົນຂັບ</label><input id="f_driver" value="${esc(v.driver)}"></div>
    <div class="field"><label>ຜູ້ຊ່ວຍ</label><input id="f_helper" value="${esc(v.helper)}"></div></div>
    <div class="frow"><div class="field"><label for="f_ct">ຖັງ 18L / ຮອບ</label><input id="f_ct" type="number" min="0" inputmode="numeric" value="${v.capTank||''}"></div>
    <div class="field"><label for="f_cc">ລັງຂວດແກ້ວ / ຮອບ</label><input id="f_cc" type="number" min="0" inputmode="numeric" value="${v.capCrate||''}"></div></div>
@@ -1363,7 +1364,7 @@ function openVeh(id){const v=id?DB.vehicles.find(x=>x.id===id):{id:'',type:'',dr
      const o={id:vid,type:val('f_type'),driver:val('f_driver'),helper:val('f_helper'),...cap};
      if(id&&vid!==id){Object.keys(RV()).forEach(z=>{if(RV()[z]===id)RV()[z]=vid;});voVeh(id,vid);DB.customers.forEach(c=>{if(c.vehicle===id)c.vehicle=vid;});DB.deliveries.forEach(d=>{if(d.vehicle===id)d.vehicle=vid;});}
      if(id)Object.assign(DB.vehicles.find(x=>x.id===id),o);else DB.vehicles.push(o);save();renderAll();toast('ບັນທຶກແລ້ວ ✓');});}
-function delVeh(id){const n=Object.values(RV()).filter(v=>v===id).length;if(!confirm(`ລຶບລົດ ${id}?`+(n?` ມີ ${n} ແຜນໃຊ້ລົດຄັນນີ້ ແຜນເຫຼົ່ານັ້ນຈະບໍ່ມີລົດ`:'')))return;Object.keys(RV()).forEach(z=>{if(RV()[z]===id)delete RV()[z];});voVeh(id,'');DB.vehicles=DB.vehicles.filter(x=>x.id!==id);save();renderAll();}
+function delVeh(id){const n=Object.values(RV()).filter(v=>v===id).length;if(!confirm(`ລຶບລົດ ${id}?`+(n?` ມີ ${n} ແຜນໃຊ້ລົດຄັນນີ້ ແຜນເຫຼົ່ານັ້ນຈະບໍ່ມີລົດ`:'')))return;const undo=snapAll();Object.keys(RV()).forEach(z=>{if(RV()[z]===id)delete RV()[z];});voVeh(id,'');DB.vehicles=DB.vehicles.filter(x=>x.id!==id);save();renderAll();toast(`ລຶບລົດ ${id} ແລ້ວ`,undo);}
 function saveRates(){CF().prodNames=CF().prodNames||{};PRODUCTS.forEach(p=>{DB.rates[p.id]=+val('r_'+p.id)||0;const n=val('rn_'+p.id).trim();if(n)CF().prodNames[p.id]=n;});
   DB.deliveries.forEach(d=>{d.amount=calcAmount(d.items);if(d.pay==='paid')d.paid=d.amount;});save();renderAll();toast('ບັນທຶກເລດລາຄາ + ຄຳນວນລາຍຮັບໃໝ່ແລ້ວ ✓');}
 
@@ -1421,6 +1422,7 @@ function printView(){window.print();}
 const DOW={'ອາທິດ':0,'ຈັນ':1,'ອັງຄານ':2,'ພຸດ':3,'ພະຫັດ':4,'ສຸກ':5,'ເສົາ':6};
 const DOWN=['ຈັນ','ອັງຄານ','ພຸດ','ພະຫັດ','ສຸກ','ເສົາ','ອາທິດ'];
 const ST_NAME={done:'ສົ່ງແລ້ວ',postpone:'ເລື່ອນ',cancel:'ຍົກເລີກ'};
+function fmtD(s,full){s=String(s||'');return /^\d{4}-\d{2}-\d{2}/.test(s)?s.slice(8,10)+'/'+s.slice(5,7)+(full?'/'+s.slice(0,4):''):s;} // one date look (review 2.3): screen 18/12, tables 18/12/2026; files and inputs keep ISO
 function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function P(){return DB.plan||(DB.plan={});}
 function PS(){return DB.planStart||(DB.planStart=ymd(new Date()));}
@@ -1473,7 +1475,7 @@ async function importSalesFiles(ev){
     if(!max){toast('ບໍ່ພົບຂໍ້ມູນຍອດຂາຍໃນໄຟລ໌ (ກວດຫົວຖັນ)');return;}
     save();renderAll();
     const last=lastDone(),rx=RX()[max]||{};let a=0,b=0;Object.keys(rx).forEach(c=>{const x=custById(c);(x&&dueOn(x,max,last))?a++:b++;});
-    toast(`ນຳເຂົ້າ ${fs.length} ໄຟລ໌ · ແຖວໃໝ່ ${add}/${n} · ${min}→${max} · ວັນ ${max}: ໃນແຜນ ${a} · ນອກແຜນ ${b}`);
+    toast(`ນຳເຂົ້າ ${fs.length} ໄຟລ໌ · ແຖວໃໝ່ ${add}/${n} · ${fmtD(min)}→${fmtD(max)} · ວັນ ${fmtD(max)}: ໃນແຜນ ${a} · ນອກແຜນ ${b}`);
   }catch(e){toast('ນຳເຂົ້າບໍ່ໄດ້: '+e.message);}}
 function outPlanRows(date,f){const rx=RX()[date];if(!rx)return[];const b=val('planBranch'),last=lastDone(),rows=[];
   Object.entries(rx).forEach(([code,q])=>{const c=custById(code);
@@ -1495,7 +1497,7 @@ function fillBranchSel(id,extraFilter){
   const bs=branches();
   el.innerHTML='<option value="">ທຸກສາຂາ</option>'+bs.map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
 }
-var NOZ='(ບໍ່ມີແຜນ)'; // group for customers that have a day/extra visit but no plan name
+var NOZ='(ຍັງບໍ່ມີຊື່ແຜນ)'; // group for customers that have a day/extra visit but no plan name
 function zeq(c,z){return z===NOZ?!c.zone:c.zone===z;}
 var PSTAT=''; // status chip on the daily plan: ''|todo|done|skip
 function setMode(m){document.getElementById('planMode').value=m;renderPlan();}
@@ -1527,13 +1529,15 @@ function capLine(z,date){const vid=effVeh(z,date),v=vid&&DB.vehicles.find(x=>x.i
 /* plan's branch: set in plan settings, else the branch most of its customers belong to */
 function planBranch(z){if(RBr()[z])return RBr()[z];const n={};DB.customers.forEach(c=>{if(c.zone===z&&c.branch)n[c.branch]=(n[c.branch]||0)+1;});let b='',m=0;for(const k in n)if(n[k]>m){m=n[k];b=k;}return b;}
 function selfDelivered(z){const b=planBranch(z);return !!b&&b!==CF().hq;}
-function vehTxt(z,date){const v=effVeh(z,date),o=empName(RO()[z]),sw=v&&v!==RV()[z];return (v?'ລົດ '+v+(vehDriver(v)?' ('+vehDriver(v)+')':'')+(sw?' · ແທນລົດ '+(RV()[z]||'-'):''):selfDelivered(z)?planBranch(z)+' ສົ່ງເອງ':'ຍັງບໍ່ມີລົດ')+(o?' · ຜູ້ຮັບຜິດຊອບ: '+o:'');}
+function vehLbl(z,date){return effVeh(z,date)||(z===NOZ?'-':selfDelivered(z)?planBranch(z)+' ສົ່ງເອງ':'ຍັງບໍ່ມີລົດ');} // one truck label on every page (review 2.1): plate, "{branch} ສົ່ງເອງ", or a real warning for HQ plans
+function vehTxt(z,date){const v=effVeh(z,date),o=empName(RO()[z]),sw=v&&v!==RV()[z];return (v?'ລົດ '+v+(vehDriver(v)?' ('+vehDriver(v)+')':'')+(sw?' · ແທນລົດ '+(RV()[z]||'-'):''):vehLbl(z,date))+(o?' · ຜູ້ຮັບຜິດຊອບ: '+o:'');}
 function pickRoute(r){document.getElementById('planRoute').value=r;renderPlan();}
 function restoreP(keys,before){return ()=>{keys.forEach((k,i)=>{if(before[i]===undefined)delete P()[k];else P()[k]=before[i];});save();renderAll();};}
 function setSt(id,s){const key=val('planDate')+'|'+id,old=P()[key],x=old&&(old.x||old.s==='extra')?1:0,undo=restoreP([key],[old?{...old}:undefined]);
   if(old&&old.s===s){if(x)P()[key]={s:'extra'};else delete P()[key];}else P()[key]={s,x};
   save();renderAll();toast(old&&old.s===s?'ຍົກເລີກການບັນທຶກແລ້ວ':ST_NAME[s]+' ✓',undo);}
-function addExtra(id){const key=ymd(new Date())+'|'+id,old=P()[key],undo=restoreP([key],[old?{...old}:undefined]);if(!old)P()[key]={s:'extra'};save();renderAll();toast('ເພີ່ມເຂົ້າແຜນມື້ນີ້ແລ້ວ ✓',undo);}
+function addExtra(id){const key=ymd(new Date())+'|'+id,old=P()[key],undo=restoreP([key],[old?{...old}:undefined]);if(!old)P()[key]={s:'extra'};save();renderAll();toast('ເພີ່ມສົ່ງພິເສດມື້ນີ້ແລ້ວ ✓',undo);}
+function planCust(id,f){openCustomer(id);const e=f&&document.getElementById(f);if(e)e.focus();} // ຈັດເຂົ້າແຜນ: customer form with the day / plan-name field ready
 function doneToday(id){const key=ymd(new Date())+'|'+id,old=P()[key],undo=restoreP([key],[old?{...old}:undefined]);P()[key]={s:'done',x:old&&(old.x||old.s==='extra')?1:0};save();renderAll();toast('ບັນທຶກສົ່ງແລ້ວ ✓',undo);}
 function markAll(){const date=val('planDate'),f=planFilter(),last=lastDone(),ds=deliverySet(date);
   const todo=DB.customers.filter(c=>f(c)&&dueOn(c,date,last)&&!stOf(date,c,ds));
@@ -1555,7 +1559,7 @@ function renderPlan(){
   document.querySelectorAll('#plan .seg button').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));
   setFbtn('planFbtn',activeChips('planActive',[['ສາຂາ','planBranch'],['ແຜນ','planRoute'],['ຜະລິດຕະພັນ','planProd']]));
   const rd=Object.keys(RX()).sort(),mx=rd[rd.length-1];
-  document.getElementById('rxHint').innerHTML=mx?`ຍອດຂາຍນຳເຂົ້າ ${rd[0]} → ${mx}${date>mx?' · <svg class=i aria-hidden=true><use href=#i-alert /></svg> ວັນນີ້ຍັງບໍ່ມີຂໍ້ມູນຂາຍ ສະຖານະ "ຍັງບໍ່ສົ່ງ" ອາດຍັງບໍ່ອັບເດດ':''}`:'<svg class=i aria-hidden=true><use href=#i-alert /></svg> ຍັງບໍ່ໄດ້ນຳເຂົ້າຍອດຂາຍ — ກົດ "ນຳເຂົ້າຍອດຂາຍ" ເພື່ອໃຫ້ລະບົບຮູ້ວ່າໃຜໄດ້ຮັບນ້ຳແລ້ວ';
+  document.getElementById('rxHint').innerHTML=mx?`ຍອດຂາຍນຳເຂົ້າ ${fmtD(rd[0])} → ${fmtD(mx)}${date>mx?' · <svg class=i aria-hidden=true><use href=#i-alert /></svg> ວັນນີ້ຍັງບໍ່ມີຂໍ້ມູນຂາຍ ສະຖານະ "ຍັງບໍ່ສົ່ງ" ອາດຍັງບໍ່ອັບເດດ':''}`:'<svg class=i aria-hidden=true><use href=#i-alert /></svg> ຍັງບໍ່ໄດ້ນຳເຂົ້າຍອດຂາຍ — ກົດ "ນຳເຂົ້າຍອດຂາຍ" ເພື່ອໃຫ້ລະບົບຮູ້ວ່າໃຜໄດ້ຮັບນ້ຳແລ້ວ';
   const body=document.getElementById('planBody'),kpi=document.getElementById('planKpi');
   document.getElementById('planStatChips').innerHTML='';
   if(mode==='day')planDay(date,f,last,body,kpi);else if(mode==='week')planWeek(date,f,last,body,kpi);else planMonth(date,f,body,kpi);
@@ -1567,16 +1571,16 @@ function planDay(date,f,last,body,kpi){
   const rows=PSTAT==='todo'?all.filter(c=>!stat(c)):PSTAT==='done'?all.filter(c=>stat(c)==='done'):PSTAT==='skip'?all.filter(c=>{const s=stat(c);return s&&s!=='done';}):all;
   document.getElementById('planStatChips').innerHTML=chipHtml([['','ທັງໝົດ',n],['todo','ຍັງບໍ່ສົ່ງ',cnt.todo],['done','ສົ່ງແລ້ວ',cnt.done],['skip','ເລື່ອນ/ຍົກເລີກ',cnt.skip]],PSTAT,'setStat');
   const outRows=outPlanRows(date,f),extra=outPlanHtml(outRows);
-  kpi.innerHTML=strip([[DOWN[(new Date(date).getUTCDay()+6)%7]+' '+date.slice(5),n+' ລາຍໃນແຜນ'],['ສົ່ງແລ້ວ',cnt.done,'green'],['ຍັງບໍ່ສົ່ງ',cnt.todo,cnt.todo?'red':''],
+  kpi.innerHTML=strip([['ວັນ'+DOWN[(new Date(date).getUTCDay()+6)%7]+' '+fmtD(date),n+' ລາຍຕ້ອງສົ່ງ'],['ສົ່ງແລ້ວ',cnt.done,'green'],['ຍັງບໍ່ສົ່ງ',cnt.todo,cnt.todo?'red':''],
     ['ຖັງ',money(all.reduce((x,c)=>x+(c.tank||0),0))],outRows.length?['ຂາຍນອກແຜນ',outRows.length,'red']:null]);
   if(!n){body.innerHTML=`<div class="panel"><div class="empty">${isSun?'ມື້ນີ້ເປັນວັນພັກ ບໍ່ມີແຜນສົ່ງ':DB.customers.length?'ບໍ່ມີລູກຄ້າໃນແຜນວັນນີ້ (ອາດຍັງບໍ່ໄດ້ຈັດແຜນ ຫຼື ຕົວກອງແຄບເກີນໄປ)':'ຍັງບໍ່ມີລູກຄ້າ — ນຳເຂົ້າລາຍຊື່ແລະແຜນກ່ອນ'}<br>`+
     (val('planBranch')||val('planRoute')||val('planProd')?`<button class="btn sm" onclick="['planBranch','planRoute','planProd'].forEach(i=>document.getElementById(i).value='');renderPlan()">ລ້າງຕົວກອງ</button> `:'')+(DB.customers.length?`<button class="btn sm" onclick="go('plan','planner')">ໄປຈັດແຜນ</button>`:`<button class="btn sm" onclick="go('customers')">ໄປນຳເຂົ້າແຜນ CSV</button>`)+`</div></div>`+extra;return;}
   const g={};rows.forEach(c=>{const z=c.zone||NOZ,o=g[z]||(g[z]={n:0,d:0,s:0,t:0});o.n++;o.t+=c.tank||0;const st=stat(c);if(st==='done')o.d++;else if(st)o.s++;});
   const use={};Object.keys(g).forEach(z=>{const p=effVeh(z,date);if(p)use[p]=(use[p]||0)+1;}); // same plate on 2+ plans the same day = double-booked
-  const noVeh=Object.keys(g).filter(z=>!effVeh(z,date)&&z!==NOZ&&!selfDelivered(z)).length;
+  const noVeh=Object.keys(g).filter(z=>!effVeh(z,date)&&z!==NOZ&&!selfDelivered(z)).length,noNm=g[NOZ]?g[NOZ].n:0;
   // one truck often covers several zones a day: flag it only when its tanks exceed capacity × trips (no capacity entered: more plans than trips)
   let over=0,dup=0;Object.keys(use).forEach(p=>{const v=DB.vehicles.find(x=>x.id===p);if(v&&v.capTank){if(vehLoad(p,date)>v.capTank*(v.trips||1))over++;}else if(use[p]>((v&&v.trips)||1))dup++;});
-  const warn=!val('planRoute')&&(noVeh||dup||over)?`<div class="notice"><svg class=i aria-hidden=true><use href=#i-alert /></svg> ${[noVeh&&noVeh+' ແຜນຍັງບໍ່ມີລົດ',over&&over+' ຄັນເກີນຄວາມຈຸ',dup&&dup+' ຄັນຖືກຈັດຫຼາຍແຜນກວ່າຈຳນວນຮອບ'].filter(Boolean).join(' · ')} <a onclick="go('plan','planner')">ໄປຈັດແຜນ</a></div>`:'';
+  const warn=!val('planRoute')&&(noVeh||dup||over||noNm)?`<div class="notice"><svg class=i aria-hidden=true><use href=#i-alert /></svg> ${[noNm&&noNm+' ລາຍຍັງບໍ່ມີຊື່ແຜນ',noVeh&&noVeh+' ແຜນຍັງບໍ່ມີລົດ',over&&'ລົດ '+over+' ຄັນເກີນຄວາມຈຸ',dup&&'ລົດ '+dup+' ຄັນຖືກຈັດຫຼາຍແຜນກວ່າຈຳນວນຮອບ'].filter(Boolean).join(' · ')} <a onclick="go('plan','planner')">ໄປຈັດແຜນ</a></div>`:'';
   const carry=date===ymd(new Date())&&!val('planRoute')?carryRows(f):[];
   const carryNote=carry.length?`<div class="notice">ມື້ກ່ອນສົ່ງບໍ່ຄົບ ${money(carry.length)} ລາຍ <a onclick="carryOver()">ຍົກມາແຜນມື້ນີ້</a></div>`:'';
   if(!val('planRoute')){
@@ -1599,10 +1603,10 @@ function planWeek(date,f,last,body,kpi){
   const sets=ds7.map(deliverySet),g={};let tot=0,dn=0;
   DB.customers.forEach(c=>{if(!f(c))return;ds7.forEach((d,i)=>{if(!dueOn(c,d,last))return;
     const z=c.zone||NOZ,o=g[z]||(g[z]=ds7.map(()=>[0,0]));o[i][0]++;tot++;if(stOf(d,c,sets[i])==='done'){o[i][1]++;dn++;}});});
-  kpi.innerHTML=strip([['ອາທິດເລີ່ມ '+ds7[0].slice(5),tot+' ຄັ້ງ'],['ສົ່ງແລ້ວ',dn,'green'],['ຍັງບໍ່ສົ່ງ',tot-dn,tot-dn?'red':'']]);
+  kpi.innerHTML=strip([['ອາທິດເລີ່ມ '+fmtD(ds7[0]),tot+' ຄັ້ງ'],['ສົ່ງແລ້ວ',dn,'green'],['ຍັງບໍ່ສົ່ງ',tot-dn,tot-dn?'red':'']]);
   const ents=Object.entries(g).sort((a,b)=>b[1].reduce((s,x)=>s+x[0],0)-a[1].reduce((s,x)=>s+x[0],0));
-  body.innerHTML=ents.length?`<div class="tbl-wrap"><table class="matrix"><thead><tr><th>ແຜນ</th><th>ລົດ</th>${ds7.map(d=>`<th class="num">${DOWN[(new Date(d).getUTCDay()+6)%7]} ${d.slice(8)}</th>`).join('')}<th class="num">ລວມ</th></tr></thead><tbody>`+
-    ents.map(([z,a])=>`<tr><td><b>${esc(z)}</b></td><td>${esc(RV()[z]||'-')}</td>${a.map(x=>`<td class="num">${x[0]?x[0]+(x[1]?` <span style="color:var(--green)"><svg class=i aria-hidden=true><use href=#i-check /></svg>${x[1]}</span>`:''):''}</td>`).join('')}<td class="num"><b>${a.reduce((s,x)=>s+x[0],0)}</b></td></tr>`).join('')+`</tbody></table></div>`:'<div class="empty">ບໍ່ມີຂໍ້ມູນ</div>';
+  body.innerHTML=ents.length?`<div class="tbl-wrap"><table class="matrix"><thead><tr><th>ແຜນ</th><th>ລົດ</th>${ds7.map(d=>`<th class="num">${DOWN[(new Date(d).getUTCDay()+6)%7]} ${fmtD(d)}</th>`).join('')}<th class="num">ລວມ</th></tr></thead><tbody>`+
+    ents.map(([z,a])=>`<tr><td><b>${esc(z)}</b></td><td>${esc(vehLbl(z))}</td>${a.map(x=>`<td class="num">${x[0]?x[0]+(x[1]?` <span style="color:var(--green)"><svg class=i aria-hidden=true><use href=#i-check /></svg>${x[1]}</span>`:''):''}</td>`).join('')}<td class="num"><b>${a.reduce((s,x)=>s+x[0],0)}</b></td></tr>`).join('')+`</tbody></table></div>`:'<div class="empty">ບໍ່ມີຂໍ້ມູນ</div>';
 }
 function planMonth(date,f,body,kpi){
   const m=date.slice(0,7),dim=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate(),g={};
@@ -1625,33 +1629,35 @@ function setUg(k){UGK=k;renderUrgent();}
 function urgentData(b){
   const t=ymd(new Date()),last=lastDone(),ps=PS(),cs=DB.customers.filter(c=>!b||c.branch===b);
   const inToday=c=>{const e=P()[t+'|'+c.id];return !!e&&(e.s==='extra'||e.s==='done'||!!e.x);}; // ticked ສົ່ງແລ້ວ today = handled, leave the list
-  const noDay=cs.filter(c=>notPlanned(c)&&!inToday(c)),offd=cs.filter(c=>offPlanned(c)&&!inToday(c)),off=cs.filter(c=>c.mode).length,over=[];
+  const noDay=cs.filter(c=>notPlanned(c)&&!inToday(c)),offd=cs.filter(c=>offPlanned(c)&&!inToday(c)),noName=cs.filter(c=>planState(c)==='noName'),off=cs.filter(c=>planState(c)==='self').length,over=[];
   cs.forEach(c=>{if(!hasDay(c)||inToday(c))return;const p=per(c),d=dDiff(t,last[c.id]||ps);if(d>p+CF().grace)over.push({c,d,p,r:d/p});});
   over.sort((a,c)=>c.r-a.r);
   const post=Object.entries(P()).filter(([k,v])=>v.s==='postpone').map(([k])=>{const i=k.indexOf('|');return {date:k.slice(0,i),c:custById(k.slice(i+1))};})
     .filter(x=>x.c&&(!b||x.c.branch===b)&&x.date<=t&&(last[x.c.id]||'')<x.date).sort((a,c)=>a.date.localeCompare(c.date));
-  return {noDay,offd,over,post,off,last,total:noDay.length+offd.length+over.length+post.length};}
+  return {noDay,offd,noName,over,post,off,last,total:noDay.length+offd.length+noName.length+over.length+post.length};}
 function renderUrgent(){
   if(!document.getElementById('urgent').classList.contains('active'))return;
   fillBranchSel('urgBranch');
   const b=val('urgBranch'),u=urgentData(b),last=u.last;
   document.getElementById('urgStart').value=PS();
   setFbtn('urgFbtn',(b?1:0));
-  document.getElementById('urgChips').innerHTML=chipHtml([['all','ທັງໝົດ',u.total],['noDay','ຍັງບໍ່ເຂົ້າແຜນ',u.noDay.length],['offd','ວັນພັກ · ຕ້ອງຍ້າຍວັນ',u.offd.length],['over','ເກີນກຳນົດ',u.over.length],['post','ເລື່ອນແລ້ວ',u.post.length]],UGK,'setUg');
-  document.getElementById('urgHint').textContent=`ບໍ່ນັບ ນັດພິເສດ/ຮັບເອງ ${u.off} ລາຍ (ບໍ່ມີຮອບປະຈຳ)`+(b?' · ສາຂາ: '+b:'');
+  document.getElementById('urgChips').innerHTML=chipHtml([['all','ທັງໝົດ',u.total],['noDay','ຍັງບໍ່ເຂົ້າແຜນ',u.noDay.length],['offd','ວັນພັກ · ຕ້ອງຍ້າຍວັນ',u.offd.length],['noName','ຍັງບໍ່ມີຊື່ແຜນ',u.noName.length],['over','ເກີນກຳນົດ',u.over.length],['post','ເລື່ອນແລ້ວ',u.post.length]],UGK,'setUg');
+  document.getElementById('urgHint').textContent=`ບໍ່ນັບ ຮັບເອງ / ນັດພິເສດ ${u.off} ລາຍ (ບໍ່ມີຮອບປະຈຳ)`+(b?' · ສາຂາ: '+b:'');
   const cap=(a,n=200)=>a.slice(0,n),more=(a,n=200)=>a.length>n?`<div class="hint">ສະແດງ ${n} ຈາກ ${a.length} ລາຍ</div>`:'';
-  const btn=c=>`<div class="actions"><button class="icon-btn" onclick="addExtra(${js(c.id)})">＋ ເຂົ້າແຜນມື້ນີ້</button><button class="icon-btn" onclick="doneToday(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-check /></svg> ສົ່ງແລ້ວ</button><button class="icon-btn" onclick="openCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ແກ້ໄຂ</button></div>`;
+  const btn=(c,f)=>`<div class="actions"><button class="icon-btn" onclick="addExtra(${js(c.id)})">+ ສົ່ງພິເສດມື້ນີ້</button><button class="icon-btn" onclick="doneToday(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-check /></svg> ສົ່ງແລ້ວ</button><button class="icon-btn" onclick="planCust(${js(c.id)},'${f||''}')"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ${f?'ຈັດເຂົ້າແຜນ':'ແກ້ໄຂ'}</button></div>`;
   const tbl=(title,color,head,rows,total)=>`<div class="panel"><h3 style="color:${color}">${title} <span class="count">${total}</span></h3><div class="tbl-wrap"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
   const sev=r=>r>=CF().sev2?'<span class="tag unpaid">ຫາຍ</span>':r>=CF().sev1?'<span class="tag partial">ຫາຍນານ</span>':'<span class="tag house">ເກີນກຳນົດ</span>';
   const show=k=>UGK==='all'||UGK===k;let h='';
   if(show('noDay')&&u.noDay.length)h+=tbl('<svg class=i aria-hidden=true><use href=#i-hole /></svg> ຍັງບໍ່ເຂົ້າແຜນ (ບໍ່ມີວັນສົ່ງ)','var(--red)',['ລູກຄ້າ','ສາຂາ','ບ້ານ','ເບີ','ສະຖານະ',''],
-      cap(u.noDay).map(c=>`<tr><td>${cn(c)}</td><td>${esc(c.branch)||'-'}</td><td>${esc(c.village)||'-'}</td><td>${esc(c.phone)||'-'}</td><td>${c.freq===0&&c.day?'ບໍ່ມີຄວາມຖີ່ສົ່ງ':'ບໍ່ມີວັນ'}</td><td>${btn(c)}</td></tr>`).join(''),u.noDay.length)+more(u.noDay);
+      cap(u.noDay).map(c=>`<tr><td>${cn(c)}</td><td>${esc(c.branch)||'-'}</td><td>${esc(c.village)||'-'}</td><td>${esc(c.phone)||'-'}</td><td>${c.freq===0&&c.day?'ບໍ່ມີຄວາມຖີ່ສົ່ງ':'ບໍ່ມີວັນ'}</td><td>${btn(c,'f_day')}</td></tr>`).join(''),u.noDay.length)+more(u.noDay);
   if(show('offd')&&u.offd.length)h+=tbl('<svg class=i aria-hidden=true><use href=#i-calendar /></svg> ວັນພັກ · ຕ້ອງຍ້າຍວັນ','var(--amber)',['ລູກຄ້າ','ສາຂາ','ບ້ານ','ເບີ','ວັນເດີມ',''],
-      cap(u.offd).map(c=>`<tr><td>${cn(c)}</td><td>${esc(c.branch)||'-'}</td><td>${esc(c.village)||'-'}</td><td>${esc(c.phone)||'-'}</td><td>ວັນ${esc(c.day)} = ວັນພັກ</td><td>${btn(c)}</td></tr>`).join(''),u.offd.length)+more(u.offd);
+      cap(u.offd).map(c=>`<tr><td>${cn(c)}</td><td>${esc(c.branch)||'-'}</td><td>${esc(c.village)||'-'}</td><td>${esc(c.phone)||'-'}</td><td>ວັນ${esc(c.day)} = ວັນພັກ</td><td>${btn(c,'f_day')}</td></tr>`).join(''),u.offd.length)+more(u.offd);
+  if(show('noName')&&u.noName.length)h+=tbl('<svg class=i aria-hidden=true><use href=#i-clipboard /></svg> ຍັງບໍ່ມີຊື່ແຜນ (ມີວັນສົ່ງແລ້ວ)','var(--amber)',['ລູກຄ້າ','ສາຂາ','ບ້ານ','ເບີ','ວັນສົ່ງ',''],
+      cap(u.noName).map(c=>`<tr><td>${cn(c)}</td><td>${esc(c.branch)||'-'}</td><td>${esc(c.village)||'-'}</td><td>${esc(c.phone)||'-'}</td><td>ວັນ${esc(c.day)}</td><td>${btn(c,'f_zone')}</td></tr>`).join(''),u.noName.length)+more(u.noName);
   if(show('over')&&u.over.length)h+=tbl('<svg class=i aria-hidden=true><use href=#i-clock /></svg> ເກີນກຳນົດຮອບ / ຫາຍ','var(--red)',['ລູກຄ້າ','ສາຂາ','ແຜນ','ວັນສົ່ງ','ສົ່ງຄັ້ງລ່າສຸດ','ເກີນ (ມື້)','ລະດັບ',''],
-      cap(u.over).map(o=>`<tr><td>${cn(o.c)}</td><td>${esc(o.c.branch)||'-'}</td><td>${esc(o.c.zone)||'-'}</td><td>${o.c.day}</td><td>${last[o.c.id]||'ບໍ່ມີບັນທຶກ'}</td><td class="num">${o.d}</td><td>${sev(o.r)}</td><td>${btn(o.c)}</td></tr>`).join(''),u.over.length)+more(u.over);
+      cap(u.over).map(o=>`<tr><td>${cn(o.c)}</td><td>${esc(o.c.branch)||'-'}</td><td>${esc(o.c.zone)||'-'}</td><td>${o.c.day}</td><td>${last[o.c.id]?fmtD(last[o.c.id],1):'ບໍ່ມີບັນທຶກ'}</td><td class="num">${o.d}</td><td>${sev(o.r)}</td><td>${btn(o.c)}</td></tr>`).join(''),u.over.length)+more(u.over);
   if(show('post')&&u.post.length)h+=tbl('<svg class=i aria-hidden=true><use href=#i-skip /></svg> ເລື່ອນແລ້ວ ຍັງບໍ່ໄດ້ສົ່ງ','var(--amber)',['ລູກຄ້າ','ສາຂາ','ວັນທີ່ເລື່ອນ','ເບີ',''],
-      cap(u.post).map(x=>`<tr><td>${cn(x.c)}</td><td>${esc(x.c.branch)||'-'}</td><td>${x.date}</td><td>${esc(x.c.phone)||'-'}</td><td>${btn(x.c)}</td></tr>`).join(''),u.post.length)+more(u.post);
+      cap(u.post).map(x=>`<tr><td>${cn(x.c)}</td><td>${esc(x.c.branch)||'-'}</td><td>${fmtD(x.date,1)}</td><td>${esc(x.c.phone)||'-'}</td><td>${btn(x.c)}</td></tr>`).join(''),u.post.length)+more(u.post);
   document.getElementById('urgBody').innerHTML=h||`<div class="panel"><div class="empty"><svg class=i aria-hidden=true><use href=#i-check-circle /></svg> ບໍ່ມີລູກຄ້າຕົກຫຼົ່ນ ທຸກລາຍຢູ່ໃນແຜນ ແລະ ສົ່ງຕາມຮອບ<br><button class="btn sm" onclick="go('plan','plan')">ເບິ່ງແຜນລາຍວັນ</button></div></div>`;
 }
 
@@ -1682,26 +1688,27 @@ function plToggle(b){if(PLS.forced)return;if(PLS.open.has(b))PLS.open.delete(b);
 function plDay(b,d){PLS.day[b]=PLS.day[b]===d?'':d;renderPlans();plFocus('.chip[data-b="'+CSS.escape(b)+'"][data-d="'+CSS.escape(d)+'"]');}
 function renderPlans(){if(!document.getElementById('plans').classList.contains('active'))return;fillBranchSel('plBranch');
   const b=val('plBranch'),q=(val('plQ')||'').toLowerCase().trim(),br={},pl={};
-  DB.customers.forEach(c=>{if(b&&c.branch!==b)return;const k=c.branch||'-',o=br[k]||(br[k]={n:0,p:0,u:0,w:0,d:{}});o.n++;if(notPlanned(c))o.u++;else if(hasDay(c)&&!c.zone)o.w++;
-    if(hasDay(c)){o.d[c.day]=(o.d[c.day]||0)+1;if(c.zone){o.p++;const x=pl[c.zone]||(pl[c.zone]={n:0,t:0,d:{},dt:{}});x.n++;x.t+=+c.tank||0;x.d[c.day]=(x.d[c.day]||0)+1;x.dt[c.day]=(x.dt[c.day]||0)+(+c.tank||0);}}}); // in plan = work day + frequency + plan name; not in plan = the app-wide notPlanned rule
-  const T={n:0,p:0,u:0,w:0};Object.values(br).forEach(o=>{T.n+=o.n;T.p+=o.p;T.u+=o.u;T.w+=o.w;});
+  const nb=()=>({n:0,in:0,noName:0,noDay:0,off:0,self:0,d:{}});
+  DB.customers.forEach(c=>{if(b&&c.branch!==b)return;const k=c.branch||'-',o=br[k]||(br[k]=nb());o.n++;o[planState(c)]++;
+    if(hasDay(c)){o.d[c.day]=(o.d[c.day]||0)+1;if(c.zone){const x=pl[c.zone]||(pl[c.zone]={n:0,t:0,d:{},dt:{}});x.n++;x.t+=+c.tank||0;x.d[c.day]=(x.d[c.day]||0)+1;x.dt[c.day]=(x.dt[c.day]||0)+(+c.tank||0);}}}); // counts per state come from planState, the same rule as every other page
+  const T=nb();Object.values(br).forEach(o=>Object.keys(PST_NAME).concat('n').forEach(s=>T[s]+=o[s]));
   Object.keys(RM()).forEach(z=>{if(!pl[z]&&!DB.customers.some(c=>c.zone===z&&hasDay(c))&&(!b||(RBr()[z]||(RM()[z]||{}).branch||planBranch(z))===b))pl[z]={n:0,t:0,d:{},dt:{}};}); // plans created by hand that have no customers yet
   const nPlans=Object.keys(pl).length;
   const od=d=>{const i=WD().indexOf(d);return i<0?9:i;},zb={};
   Object.keys(pl).forEach(z=>{const k=b||RBr()[z]||planBranch(z)||(RM()[z]||{}).branch||'-',e=Object.entries(pl[z].d).sort((a,c)=>c[1]-a[1])[0];pl[z].md=e?e[0]:'';
-    if(q&&!(z+' '+(RV()[z]||'')+' '+empName(RO()[z])).toLowerCase().includes(q))return;(zb[k]=zb[k]||[]).push(z);if(!br[k])br[k]={n:0,p:0,u:0,w:0,d:{}};});
+    if(q&&!(z+' '+(RV()[z]||'')+' '+empName(RO()[z])).toLowerCase().includes(q))return;(zb[k]=zb[k]||[]).push(z);if(!br[k])br[k]=nb();});
   const bs=Object.keys(br).filter(k=>!q||zb[k]).sort((x,y)=>(x===CF().hq)-(y===CF().hq)||x.localeCompare(y));
-  document.getElementById('plKpi').innerHTML=strip([['ລູກຄ້າ',money(T.n)],['ຢູ່ໃນແຜນ',money(T.p),'green'],T.w?['ມີວັນ ແຕ່ຍັງບໍ່ມີຊື່ແຜນ',money(T.w)]:null,T.u?['ຍັງບໍ່ເຂົ້າແຜນ',money(T.u),'red']:null,['ແຜນ',money(nPlans)]]);
+  document.getElementById('plKpi').innerHTML=strip([['ລູກຄ້າ',money(T.n)],[PST_NAME.in,money(T.in),'green'],...['noName','noDay','off','self'].map(s=>T[s]?[PST_NAME[s],money(T[s]),s==='self'?'':'red']:null),['ແຜນ',money(nPlans)]]);
   const one=bs.length===1;PLS.forced=one||!!q; // a single card or a search keeps cards open, so the header does not toggle
-  document.getElementById('plBody').innerHTML=bs.length?bs.map(k=>{const o=br[k],open=one||PLS.open.has(k)||!!q,rest=o.n-o.p-o.w-o.u,sel=o.d[PLS.day[k]]?PLS.day[k]:'';
+  document.getElementById('plBody').innerHTML=bs.length?bs.map(k=>{const o=br[k],open=one||PLS.open.has(k)||!!q,sel=o.d[PLS.day[k]]?PLS.day[k]:'';
     const head=`<button type="button" class="brh" aria-expanded="${open}" data-b="${esc(k)}" onclick="plToggle(this.dataset.b)"><span class="brn"><b>${esc(k)}</b>${k===CF().hq?' <span class="tag house">ສາຂາຫຼັກ</span>':''}${bClosed(k)?' <span class="tag unpaid">ປິດ</span>':''}</span>
-      <span class="brs"><span>ລູກຄ້າ <b>${money(o.n)}</b></span>${o.p?`<span>ໃນແຜນ <b class="green">${money(o.p)}</b></span>`:''}${o.w?`<span>ບໍ່ມີຊື່ແຜນ <b>${money(o.w)}</b></span>`:''}${o.u?`<span>ຍັງບໍ່ເຂົ້າແຜນ <b class="red">${money(o.u)}</b></span>`:''}${rest>0?`<span>ຮັບເອງ / ວັນພັກ <b>${money(rest)}</b></span>`:''}${(zb[k]||[]).length?`<span>ແຜນ <b>${(zb[k]||[]).length}</b></span>`:''}</span>${ico('chev-right')}</button>`;
+      <span class="brs"><span>ລູກຄ້າ <b>${money(o.n)}</b></span>${Object.keys(PST_NAME).map(s=>o[s]?`<span>${PST_NAME[s]} <b class="${s==='in'?'green':s==='self'?'':'red'}">${money(o[s])}</b></span>`:'').join('')}${(zb[k]||[]).length?`<span>ແຜນ <b>${(zb[k]||[]).length}</b></span>`:''}</span>${ico('chev-right')}</button>`;
     if(!open)return `<div class="panel brc">${head}</div>`;
     const days=WD().filter(d=>o.d[d]),chips=days.length?`<div class="row" style="margin:0 0 10px;gap:6px;flex-wrap:wrap" role="group" aria-label="ເລືອກວັນ">${days.map(d=>`<button type="button" class="chip ${d===sel?'on':''}" aria-pressed="${d===sel}" data-b="${esc(k)}" data-d="${d}" onclick="plDay(this.dataset.b,this.dataset.d)">${d} <span class="n">${money(o.d[d])}</span></button>`).join('')}</div>`:'';
     const zs=(zb[k]||[]).filter(z=>!sel||pl[z].d[sel]).sort((x,y)=>od(pl[x].md)-od(pl[y].md)||x.localeCompare(y));
-    const plans=zs.length?`<div class="tbl-wrap"><table><thead><tr><th>ຊື່ແຜນ</th><th>ວັນ</th><th class="num">ບ້ານ</th><th class="num opt">ຖັງ</th><th>ລົດ</th><th class="opt">ຜູ້ຮັບຜິດຊອບ</th><th></th></tr></thead><tbody>`+zs.map(z=>{const x=pl[z],dd=Object.entries(x.d).sort((a,c)=>od(a[0])-od(c[0]));return `<tr><td><b>${esc(z)}</b></td><td>${!dd.length?'<span class="tag partial">ຍັງບໍ່ມີລູກຄ້າ</span>':dd.length===1?esc(dd[0][0]):dd.map(([d,n])=>esc(d)+' '+n).join(' · ')}</td><td class="num">${x.n?money(sel?x.d[sel]:x.n):''}</td><td class="num opt">${(sel?x.dt[sel]:x.t)?money(sel?x.dt[sel]:x.t):''}</td><td>${esc(RV()[z]||'-')}</td><td class="opt">${esc(empName(RO()[z])||'-')}</td>
+    const plans=zs.length?`<div class="tbl-wrap"><table><thead><tr><th>ຊື່ແຜນ</th><th>ວັນ</th><th class="num">ລູກຄ້າ</th><th class="num opt">ຖັງ</th><th>ລົດ</th><th class="opt">ຜູ້ຮັບຜິດຊອບ</th><th></th></tr></thead><tbody>`+zs.map(z=>{const x=pl[z],dd=Object.entries(x.d).sort((a,c)=>od(a[0])-od(c[0]));return `<tr><td><b>${esc(z)}</b></td><td>${!dd.length?'<span class="tag partial">ຍັງບໍ່ມີລູກຄ້າ</span>':dd.length===1?esc(dd[0][0]):dd.map(([d,n])=>esc(d)+' '+n).join(' · ')}</td><td class="num">${x.n?money(sel?x.d[sel]:x.n):''}</td><td class="num opt">${(sel?x.dt[sel]:x.t)?money(sel?x.dt[sel]:x.t):''}</td><td>${esc(vehLbl(z))}</td><td class="opt">${esc(empName(RO()[z])||'-')}</td>
         <td><div class="actions"><button class="icon-btn" data-z="${esc(z)}" data-d="${esc(sel||x.md)}" onclick="plOpen(this.dataset.z,this.dataset.d)">${ico('calendar')} ເປີດ</button><button class="icon-btn" data-z="${esc(z)}" data-d="${esc(sel||x.md)}" aria-label="ແກ້ໄຂ / ຕັ້ງຊື່ແຜນ ${esc(z)}" onclick="PL.day=this.dataset.d;PL.open=this.dataset.z;editPlan(this.dataset.z)">${ico('pencil')} ຕັ້ງຊື່ / ແກ້ໄຂ</button></div></td></tr>`;}).join('')+'</tbody></table></div>'
-      :`<p class="hint">${o.w||o.u?'ສາຂານີ້ຍັງບໍ່ມີແຜນ — ກົດ "ຈັດແຜນສາຂາອັດຕະໂນມັດ" ຫຼື "+ ແຜນໃໝ່"':'ຍັງບໍ່ມີແຜນ'}</p>`;
+      :`<p class="hint">${o.noName||o.noDay?'ສາຂານີ້ຍັງບໍ່ມີແຜນ — ກົດ "ຈັດແຜນສາຂາອັດຕະໂນມັດ" ຫຼື "+ ແຜນໃໝ່"':'ຍັງບໍ່ມີແຜນ'}</p>`;
     let cust='';
     if(sel){const cs=DB.customers.filter(c=>(c.branch||'-')===k&&hasDay(c)&&c.day===sel).sort((x,y)=>(x.zone||'').localeCompare(y.zone||'')||(x.seq||0)-(y.seq||0)),cap=300;
       cust=`<h4 style="margin:14px 0 6px">ລູກຄ້າວັນ${sel} <span class="count">${money(cs.length)}</span></h4><div class="tbl-wrap"><table><thead><tr><th>ຊື່ລູກຄ້າ</th><th class="opt">ບ້ານ</th><th>ເບີ</th><th>ແຜນ</th></tr></thead><tbody>`+
@@ -1719,23 +1726,23 @@ function renderVplan(){if(!document.getElementById('vplan').classList.contains('
   const SELF='\u0000self',rows=DB.vehicles.map(v=>v.id).concat(['',SELF]),has=new Set(DB.vehicles.map(v=>v.id)),cap=vid=>{const v=DB.vehicles.find(x=>x.id===vid);return v&&v.capTank?v.capTank*(v.trips||1):0;};
   const cell=(vid,c)=>{const zs=Object.keys(c.pl).filter(z=>{const e=effVeh(z,c.date)||'',k=has.has(e)?e:!e&&selfDelivered(z)?SELF:'';return k===vid;}).sort(); // a plan whose truck is no longer in the team list shows under "no truck" instead of vanishing
     const real=vid&&vid!==SELF,away=real&&vpAway(vid,c.date),t=zs.reduce((s,z)=>s+c.pl[z].t,0),k=cap(vid);
-    return `<td style="vertical-align:top;min-width:150px">${away?'<span class="tag unpaid">ບໍ່ວ່າງ</span>':''}${zs.map(z=>{const sw=real&&RV()[z]!==vid;return `<div style="margin:2px 0"><button type="button" class="cname" data-z="${esc(z)}" data-d="${c.n}" onclick="PL.day=this.dataset.d;PL.open=this.dataset.z;editPlan(this.dataset.z)">${esc(z)}</button> <span class="hint">${c.pl[z].n} ບ້ານ${(tot[z+'|'+c.n]||0)>c.pl[z].n?' (ທັງໝົດ '+tot[z+'|'+c.n]+')':''}${sw?' · ແທນ '+esc(RV()[z]||'-'):''}</span></div>`;}).join('')||'<span class="hint">-</span>'}
+    return `<td style="vertical-align:top;min-width:150px">${away?'<span class="tag unpaid">ບໍ່ວ່າງ</span>':''}${zs.map(z=>{const sw=real&&RV()[z]!==vid;return `<div style="margin:2px 0"><button type="button" class="cname" data-z="${esc(z)}" data-d="${c.n}" onclick="PL.day=this.dataset.d;PL.open=this.dataset.z;editPlan(this.dataset.z)">${esc(z)}</button> <span class="hint">${c.pl[z].n} ລາຍ${vid===SELF?' · '+esc(vehLbl(z,c.date)):''}${(tot[z+'|'+c.n]||0)>c.pl[z].n?' (ທັງໝົດ '+tot[z+'|'+c.n]+')':''}${sw?' · ແທນ '+esc(RV()[z]||'-'):''}</span></div>`;}).join('')||'<span class="hint">-</span>'}
       ${real&&zs.length&&k&&t?`<div class="hint" style="color:${t>k?'var(--red)':'var(--muted)'}">${money(t)}/${money(k)} ຖັງ${t>k?' · ເກີນ':''}</div>`:''}</td>`;};
-  document.getElementById('vpTbl').innerHTML=DB.vehicles.length||cols.some(c=>Object.keys(c.pl).length)?`<thead><tr><th>ລົດ</th>${cols.map(c=>`<th>${c.n} ${c.date.slice(8)}/${c.date.slice(5,7)}</th>`).join('')}</tr></thead><tbody>`+
-    rows.map(vid=>`<tr><td style="vertical-align:top;min-width:120px"><b>${vid===SELF?'ສາຂາສົ່ງເອງ':vid?esc(vid):'ຍັງບໍ່ມີລົດ'}</b>${vid===SELF?'<div class="hint">ຍັງບໍ່ໄດ້ຜູກລົດ</div>':vid?`<div class="hint">${esc(vehDriver(vid))}</div><button class="icon-btn" style="margin-top:4px" data-v="${esc(vid)}" onclick="vpUnavail(this.dataset.v)">${ico('alert')} ລົດບໍ່ວ່າງ</button>`:''}</td>${cols.map(c=>cell(vid,c)).join('')}</tr>`).join('')+'</tbody>'
+  document.getElementById('vpTbl').innerHTML=DB.vehicles.length||cols.some(c=>Object.keys(c.pl).length)?`<thead><tr><th>ລົດ</th>${cols.map(c=>`<th>${c.n} ${fmtD(c.date)}</th>`).join('')}</tr></thead><tbody>`+
+    rows.map(vid=>`<tr><td style="vertical-align:top;min-width:120px"><b>${vid===SELF?'ສາຂາສົ່ງເອງ':vid?esc(vid):'ຍັງບໍ່ມີລົດ'}</b>${vid===SELF?'':vid?`<div class="hint">${esc(vehDriver(vid))}</div><button class="icon-btn" style="margin-top:4px" data-v="${esc(vid)}" onclick="vpUnavail(this.dataset.v)">${ico('alert')} ລົດບໍ່ວ່າງ</button>`:''}</td>${cols.map(c=>cell(vid,c)).join('')}</tr>`).join('')+'</tbody>'
     :`<tbody><tr><td class="empty">ຍັງບໍ່ມີລົດ ແລະ ແຜນ<br><button class="btn sm" onclick="openVeh()">+ ເພີ່ມລົດ</button></td></tr></tbody>`;}
 function vpUnavail(vid){const lim=new Date();lim.setUTCDate(lim.getUTCDate()-14);const L=lim.toISOString().slice(0,10),wk=vpWeek().filter(x=>x.date>=L),today=ymd(new Date());
   if(!wk.length)return toast('ອາທິດນີ້ເກົ່າເກີນ 14 ມື້ — ເລືອກອາທິດປັດຈຸບັນ');const pick=wk.find(x=>x.date>=today)||wk[0];
   const body=d=>{const pl=vpPlans(d),zs=Object.keys(pl).filter(z=>effVeh(z,d)===vid||(RV()[z]===vid&&voGet(d,z)!==undefined)).sort(),others=DB.vehicles.filter(v=>v.id!==vid&&!vpAway(v.id,d)),load=o=>Object.keys(pl).filter(z=>effVeh(z,d)===o).reduce((s,z)=>s+pl[z].t,0);
     if(!zs.length)return '<p class="hint">ລົດຄັນນີ້ບໍ່ມີແຜນໃນວັນນັ້ນ</p>';
     const best=others.slice().sort((a,b)=>load(a.id)-load(b.id))[0];
-    return zs.map(z=>{const cur=voGet(d,z);return `<div class="field"><label for="vu_${esc(z)}">${esc(z)} · ${pl[z].n} ບ້ານ · ${money(pl[z].t)} ຖັງ</label><select class="vu-sel" id="vu_${esc(z)}" data-z="${esc(z)}">${RV()[z]&&RV()[z]!==vid&&vpAway(RV()[z],d)?'':`<option value="">ໃຊ້ລົດເດີມຂອງແຜນ (${esc(RV()[z]||'-')})</option>`}${others.filter(o=>o.id!==RV()[z]).map(o=>{const k=o.capTank?o.capTank*(o.trips||1):0;return `<option value="${esc(o.id)}" ${(cur&&cur!==vid?cur===o.id:best&&best.id===o.id)?'selected':''}>${esc(o.id)} — ມີແລ້ວ ${money(load(o.id))}${k?'/'+money(k):''} ຖັງ</option>`;}).join('')}</select></div>`;}).join('');};
-  showModal('ລົດບໍ່ວ່າງ · '+esc(vid),`<div class="field"><label for="vu_date">ວັນທີທີ່ລົດບໍ່ວ່າງ</label><select id="vu_date" onchange="document.getElementById('vuBody').innerHTML=vpUnavailBody(this.value)">${wk.map(x=>`<option value="${x.date}" ${x.date===pick.date?'selected':''}>${x.n} ${x.date.slice(8)}/${x.date.slice(5,7)}</option>`).join('')}</select></div>
+    return zs.map(z=>{const cur=voGet(d,z);return `<div class="field"><label for="vu_${esc(z)}">${esc(z)} · ${pl[z].n} ລາຍ · ${money(pl[z].t)} ຖັງ</label><select class="vu-sel" id="vu_${esc(z)}" data-z="${esc(z)}">${RV()[z]&&RV()[z]!==vid&&vpAway(RV()[z],d)?'':`<option value="">ໃຊ້ລົດເດີມຂອງແຜນ (${esc(RV()[z]||'-')})</option>`}${others.filter(o=>o.id!==RV()[z]).map(o=>{const k=o.capTank?o.capTank*(o.trips||1):0;return `<option value="${esc(o.id)}" ${(cur&&cur!==vid?cur===o.id:best&&best.id===o.id)?'selected':''}>${esc(o.id)} — ມີແລ້ວ ${money(load(o.id))}${k?'/'+money(k):''} ຖັງ</option>`;}).join('')}</select></div>`;}).join('');};
+  showModal('ລົດບໍ່ວ່າງ · '+esc(vid),`<div class="field"><label for="vu_date">ວັນທີທີ່ລົດບໍ່ວ່າງ</label><select id="vu_date" onchange="document.getElementById('vuBody').innerHTML=vpUnavailBody(this.value)">${wk.map(x=>`<option value="${x.date}" ${x.date===pick.date?'selected':''}>${x.n} ${fmtD(x.date)}</option>`).join('')}</select></div>
     <div id="vuBody">${body(pick.date)}</div><div class="hint">ຍ້າຍສະເພາະວັນທີ່ເລືອກ · ວັນອື່ນຍັງໃຊ້ລົດເດີມ · ກົດ "ຍ້ອນກັບ" ໄດ້</div>`,
   ()=>{const d=val('vu_date'),sels=[...document.querySelectorAll('.vu-sel')];if(!sels.length)return;const undo=snapAll();let n=0;
     sels.forEach(x=>{const k=d+'|'+x.dataset.z;if(x.value&&x.value!==RV()[x.dataset.z]){VO()[k]=x.value;n++;}else delete VO()[k];});
     Object.keys(VO()).forEach(k=>{if(k.slice(0,10)<L)delete VO()[k];}); // swaps older than 2 weeks are dropped
-    save();renderAll();toast(n?`ຍ້າຍ ${n} ແຜນ ຂອງລົດ ${vid} ວັນທີ ${d.slice(8)}/${d.slice(5,7)} ແລ້ວ`:'ໃຊ້ລົດເດີມແລ້ວ',undo);});
+    save();renderAll();toast(n?`ຍ້າຍ ${n} ແຜນ ຂອງລົດ ${vid} ວັນທີ ${fmtD(d)} ແລ້ວ`:'ໃຊ້ລົດເດີມແລ້ວ',undo);});
   window.vpUnavailBody=body;const b=document.querySelector('#modal .modal-foot .btn:last-child');if(b)b.textContent='ບັນທຶກການຍ້າຍ';}
 function plOpen(z,d){if(d)PL.day=d;go('plan','planner');pnOpen(z);} // pnOpen picks a real day when the planner was on "all days" or the plan is empty
 function exportAllPlans(){const o=d=>{const i=DOWN.indexOf(d);return i<0?9:i;};
@@ -1782,7 +1789,7 @@ function exportDayCSV(){const date=val('planDate')||ymd(new Date()),mode=val('pl
   csvDownload(rows,'plan-'+span+(val('planRoute')?'-'+val('planRoute'):''),[['ວັນທີ',c=>c._d],['ສະຖານະ',c=>c._st],['ຍອດຂາຍ (ບິນ)',c=>c._rx]]);
   toast('ສົ່ງອອກ '+money(rows.length)+' ແຖວ'+(mode==='day'?'':' ('+dates.length+' ວັນ)'));}
 /* ============ PLANNER: build the plan of each day Mon–Sat, bind vehicle + owner, add customers ============ */
-const PL={day:'ຈັນ',open:''};
+const PL={day:'',open:''}; // '' = first render picks today (or the first work day)
 function RO(){return DB.routeOwner||(DB.routeOwner={});}
 function RM(){return DB.routeMeta||(DB.routeMeta={});}
 function empName(id){const e=DB.employees.find(x=>x.id===id);return e?(e.nick||e.name):'';}
@@ -1861,14 +1868,14 @@ function renderPlanner(){
   const keep=document.getElementById('pnQ')?{q:val('pnQ'),p:val('pnProd'),s:val('pnStat')}:null,keepY=window.scrollY;
   fillBranchSel('pnBranch');
   const vS=document.getElementById('pnVeh'),vC=vS.value;vS.innerHTML='<option value="">ທຸກລົດ</option><option value="-">ຍັງບໍ່ມີລົດ</option>'+DB.vehicles.map(v=>`<option>${esc(v.id)}</option>`).join('');vS.value=vC;
-  if(PL.day!=='ALL'&&!WD().includes(PL.day))PL.day=WD()[0];
+  const tName=DOWN[(new Date().getDay()+6)%7];if(PL.day!=='ALL'&&!WD().includes(PL.day))PL.day=WD().includes(tName)?tName:WD()[0];
   document.getElementById('pnOff').textContent='ວັນພັກ: '+(DOWN.filter(d=>!isWork(d)).join(' ')||'-');
   const b=val('pnBranch'),fv=val('pnVeh'),grp=val('pnGroup'),q=(val('pnSearch')||'').toLowerCase().trim(),day=PL.day,all=day==='ALL';
   if(all)PL.open='';
   const byDay={};WD().forEach(d=>byDay[d]={});
-  DB.customers.forEach(c=>{if((!b||c.branch===b)&&byDay[c.day]&&c.mode!=='pickup'){const z=c.zone||NOZ;(byDay[c.day][z]||(byDay[c.day][z]=[])).push(c);}});
+  DB.customers.forEach(c=>{if((!b||c.branch===b)&&hasDay(c)){const z=c.zone||NOZ;(byDay[c.day][z]||(byDay[c.day][z]=[])).push(c);}});
   const rmZ=Object.entries(RM()).filter(([z,m])=>!b||m.branch===b).map(([z])=>z);
-  const allZ=new Set(rmZ);WD().forEach(d=>Object.keys(byDay[d]).forEach(z=>allZ.add(z)));
+  const allZ=new Set(rmZ);WD().forEach(d=>Object.keys(byDay[d]).forEach(z=>allZ.add(z)));allZ.delete(NOZ); // the no-name bucket is not a plan
   const g={},zd={};
   if(all)WD().forEach(d=>Object.entries(byDay[d]).forEach(([z,a])=>{(g[z]||(g[z]=[])).push(...a);(zd[z]||(zd[z]={}))[d]=a.length;}));
   else Object.assign(g,byDay[day]);
@@ -1876,22 +1883,22 @@ function renderPlanner(){
   const plBr=z=>RBr()[z]||(RM()[z]||{}).branch||zoneBranch(g[z]);
   const hit=z=>{const v=RV()[z]||'';if(fv&&(fv==='-'?v:v!==fv))return false;
     return !q||(z+' '+plBr(z)+' '+v+' '+vehDriver(v)+' '+empName(RO()[z])).toLowerCase().includes(q);};
-  const gk=z=>grp==='branch'?plBr(z)||'-':grp==='veh'?(RV()[z]?'ລົດ '+RV()[z]:selfDelivered(z)?plBr(z)+' ສົ່ງເອງ':'ຍັງບໍ່ມີລົດ'):'';
+  const gk=z=>grp==='branch'?plBr(z)||'-':grp==='veh'?(RV()[z]?'ລົດ '+RV()[z]:vehLbl(z)):'';
   const zs=Object.keys(g).filter(hit).sort((x,y)=>gk(x).localeCompare(gk(y))||g[y].length-g[x].length);
-  const cs=zs.flatMap(z=>g[z]);
+  const cs=zs.flatMap(z=>g[z]),nn=zs.includes(NOZ)?g[NOZ].length:0,zP=zs.filter(z=>z!==NOZ),gP=Object.keys(g).filter(z=>z!==NOZ),nP=d=>Object.keys(byDay[d]).filter(z=>z!==NOZ).length;
   document.getElementById('pnDays').innerHTML=`<button class="chip ${all?'on':''}" onclick="PL.day='ALL';PL.open='';renderPlanner()">ທຸກວັນ${allZ.size?` <span class="n">${allZ.size}</span>`:''}</button>`+
-    WD().map(d=>{const n=Object.keys(byDay[d]).length;return `<button class="chip ${d===day?'on':''}" title="${n} ແຜນ" onclick="PL.day='${d}';PL.open='';renderPlanner()">${d}${n?` <span class="n">${n}</span>`:''}</button>`;}).join('');
+    WD().map(d=>{const n=nP(d);return `<button class="chip ${d===day?'on':''}" title="${n} ແຜນ" onclick="PL.day='${d}';PL.open='';renderPlanner()">${d}${n?` <span class="n">${n}</span>`:''}</button>`;}).join('');
   setFbtn('pnFbtn',(b?1:0)+(fv?1:0)+(grp?1:0));
-  const noV=zs.filter(z=>!RV()[z]&&z!==NOZ&&!selfDelivered(z)).length,noO=zs.filter(z=>!RO()[z]&&z!==NOZ).length,shown=zs.length+(zs.length!==Object.keys(g).length?' / '+Object.keys(g).length:'');
-  document.getElementById('pnKpi').innerHTML=strip(all?[['ແຜນທັງໝົດ',shown],['ລູກຄ້າໃນແຜນ',money(cs.length)],...WD().map(d=>[d,Object.keys(byDay[d]).length+' ແຜນ']),noV?['ຍັງບໍ່ມີລົດ',noV+' ແຜນ','red']:null,noO?['ຍັງບໍ່ມີຜູ້ຮັບຜິດຊອບ',noO+' ແຜນ','red']:null]
-    :[['ວັນ'+day,money(cs.length)+' ລູກຄ້າ'],['ຖັງ/ຮອບ',money(cs.reduce((x,c)=>x+(c.tank||0),0))],['ແຜນວັນນີ້',shown],['ແຜນທັງໝົດທຸກວັນ',allZ.size],noV?['ຍັງບໍ່ມີລົດ',noV+' ແຜນ','red']:null,noO?['ຍັງບໍ່ມີຜູ້ຮັບຜິດຊອບ',noO+' ແຜນ','red']:null]);
+  const noV=zs.filter(z=>!RV()[z]&&z!==NOZ&&!selfDelivered(z)).length,noO=zs.filter(z=>!RO()[z]&&z!==NOZ).length,shown=zP.length+(zP.length!==gP.length?' / '+gP.length:'');
+  document.getElementById('pnKpi').innerHTML=strip(all?[['ແຜນທັງໝົດ',shown],['ລູກຄ້າໃນແຜນ',money(cs.length-nn)+' ລາຍ'],nn?['ຍັງບໍ່ມີຊື່ແຜນ',money(nn)+' ລາຍ','red']:null,...WD().map(d=>['ວັນ'+d,nP(d)+' ແຜນ']),noV?['ຍັງບໍ່ມີລົດ',noV+' ແຜນ','red']:null,noO?['ຍັງບໍ່ມີຜູ້ຮັບຜິດຊອບ',noO+' ແຜນ','red']:null]
+    :[['ລູກຄ້າໃນແຜນວັນ'+day,money(cs.length-nn)+' ລາຍ'],nn?['ຍັງບໍ່ມີຊື່ແຜນ',money(nn)+' ລາຍ','red']:null,['ຖັງ/ຮອບ',money(cs.reduce((x,c)=>x+(c.tank||0),0))],[day===tName?'ແຜນວັນນີ້':'ແຜນວັນ'+day,shown],['ແຜນທັງໝົດທຸກວັນ',allZ.size],noV?['ຍັງບໍ່ມີລົດ',noV+' ແຜນ','red']:null,noO?['ຍັງບໍ່ມີຜູ້ຮັບຜິດຊອບ',noO+' ແຜນ','red']:null]);
   const gs={};zs.forEach(z=>{const k=gk(z),o=gs[k]||(gs[k]={p:0,c:0});o.p++;o.c+=g[z].length;});
-  const tName=Object.keys(DOW).find(k=>DOW[k]===new Date().getDay()),isToday=!all&&day===tName,tds=isToday?deliverySet(today()):null;
+  const isToday=!all&&day===tName,tds=isToday?deliverySet(today()):null;
   const card=z=>{const a=g[z],used=DB.customers.some(c=>c.zone===z),vid=RV()[z],v=vid&&DB.vehicles.find(x=>x.id===vid),tank=a.reduce((s,c)=>s+(c.tank||0),0),cap=v&&v.capTank?v.capTank*(v.trips||1):0,own=empName(RO()[z]);
-    const truck=vid?`${ico('truck')} ລົດ ${esc(vid)}${vehDriver(vid)?' · '+esc(vehDriver(vid)):''}`:selfDelivered(z)||z===NOZ?`${ico('truck')} ${z===NOZ?'ບໍ່ມີແຜນ':esc(plBr(z))+' ສົ່ງເອງ'}`:`${ico('alert')} ຍັງບໍ່ມີລົດ`;
+    const truck=vid?`${ico('truck')} ລົດ ${esc(vid)}${vehDriver(vid)?' · '+esc(vehDriver(vid)):''}`:`${ico(selfDelivered(z)||z===NOZ?'truck':'alert')} ${esc(vehLbl(z))}`;
     const done=isToday?a.filter(c=>stOf(today(),c,tds)==='done').length:0;
     return `<div class="pcard ${z===PL.open?'on':''}" data-ui="content" role="button" tabindex="0" data-z="${esc(z)}" onclick="pnOpen(this.dataset.z)" onkeydown="if(event.key==='Enter'&&event.target===this)this.click()">
-      <div class="top"><div style="min-width:0"><div class="nm">${esc(z)}</div><div class="br">${esc(plBr(z))||'-'}</div></div><div class="big">${money(a.length)}<small>ລູກຄ້າ</small></div></div>
+      <div class="top"><div style="min-width:0"><div class="nm">${esc(z)}</div><div class="br">${esc(plBr(z))||'-'}</div></div><div class="big">${money(a.length)}<small>ລາຍ</small></div></div>
       <div class="pdays">${WD().map(d=>{const n=(byDay[d][z]||[]).length;return `<span class="${n?'on':''}${d===day?' cur':''}">${d}${n?' '+n:''}</span>`;}).join('')}</div>
       <div class="pline ${vid||selfDelivered(z)||z===NOZ?'':'warn'}">${truck}</div>
       <div class="pline">${ico('user')} ${own?esc(own):'<span class="hint">ຍັງບໍ່ມີຜູ້ຮັບຜິດຊອບ</span>'}${all?'':` <span class="hint" style="margin-left:auto">ຖັງ <b class="${cap&&tank>cap?'red':''}">${money(tank)}</b>${cap?' / '+money(cap):''}</span>`}</div>
@@ -1899,21 +1906,21 @@ function renderPlanner(){
       <div class="pft"><span>${isToday&&a.length?`ສົ່ງແລ້ວ ${done} · ຍັງບໍ່ສົ່ງ ${a.length-done}`:esc(mixTxt(a.filter(c=>c.prod)))}</span><span class="actions" onclick="event.stopPropagation()">${z===NOZ?'':`<button class="icon-btn" aria-label="ແກ້ໄຂແຜນ ${esc(z)}" data-z="${esc(z)}" onclick="PL.open=this.dataset.z;editPlan(this.dataset.z)">${ico('pencil')} ແກ້ໄຂ</button>`}<button class="icon-btn del" data-z="${esc(z)}" aria-label="ລຶບແຜນ ${esc(z)}" onclick="${used||z===NOZ?'clearPlanCard':'delPlan'}(this.dataset.z)">${ico('trash')} ລຶບ</button></span></div></div>`;};
   let html='',buf=[],lastK=null;
   const flush=()=>{if(buf.length)html+=`<div class="pgrid">${buf.join('')}</div>`;buf=[];};
-  zs.forEach(z=>{const k=gk(z);if(grp&&k!==lastK){flush();html+=`<div class="pgrp">${esc(k)} <span class="hint">· ${gs[k].p} ແຜນ · ${money(gs[k].c)} ລູກຄ້າ</span></div>`;}lastK=k;buf.push(card(z));});flush();
+  zs.forEach(z=>{const k=gk(z);if(grp&&k!==lastK){flush();html+=`<div class="pgrp">${esc(k)} <span class="hint">· ${gs[k].p} ແຜນ · ${money(gs[k].c)} ລາຍ</span></div>`;}lastK=k;buf.push(card(z));});flush();
   const empty=Object.keys(g).length?'ບໍ່ພົບແຜນທີ່ຕົງກັບການຄົ້ນຫາ / ຕົວກອງ':all?'ຍັງບໍ່ມີແຜນ — ກົດ "+ ແຜນໃໝ່" ຫຼື ນຳເຂົ້າແຜນ':'ວັນນີ້ຍັງບໍ່ມີແຜນ — ກົດ "+ ແຜນໃໝ່"';
   document.getElementById('pnBody').innerHTML=`<div class="hint" style="margin-bottom:8px">ຜະລິດຕະພັນ: ${esc(mixTxt(cs))||'-'}</div>`+(html||`<div class="panel empty">${empty}</div>`)+(PL.open?pnDetail(PL.open):'');
   if(PL.open){if(keep){document.getElementById('pnQ').value=keep.q;document.getElementById('pnProd').value=keep.p;document.getElementById('pnStat').value=keep.s;}pnCandRender();}
   window.scrollTo(0,keepY);
 }
 function pnDetail(z){
-  const rows=DB.customers.filter(c=>c.day===PL.day&&zeq(c,z)).sort((a,b)=>(a.seq||0)-(b.seq||0));
+  const rows=DB.customers.filter(c=>hasDay(c)&&c.day===PL.day&&zeq(c,z)).sort((a,b)=>(a.seq||0)-(b.seq||0));
   const others=[...new Set(Object.keys(RM()).concat(DB.customers.filter(c=>c.day===PL.day).map(c=>c.zone)))].filter(x=>x&&x!==z);
   return `<div class="panel" id="pnDetail" style="margin-top:16px;scroll-margin-top:72px"><h3><button class="btn sm" onclick="pnBack()"><svg class=i aria-hidden=true><use href=#i-arrow-left /></svg> ທຸກແຜນ</button> <svg class=i aria-hidden=true><use href=#i-clipboard /></svg> ${esc(z)} · ວັນ${PL.day} <span class="count">${rows.length}</span><button class="btn sm" style="margin-left:auto;${z===NOZ?'display:none':''}" onclick="editPlan(PL.open)"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ແກ້ໄຂແຜນ</button></h3>
    <div class="toolbar"><button class="btn ghost sm" onclick="pnRemove()"><svg class=i aria-hidden=true><use href=#i-x /></svg> ເອົາອອກຈາກແຜນ (ທີ່ເລືອກ)</button>
    <select id="pnMoveTo"><option value="">ຍ້າຍໄປແຜນ...</option>${others.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>
    <button class="btn ghost sm" onclick="pnMove()">ຍ້າຍ</button>
    <select id="pnMoveDay" aria-label="ຍ້າຍໄປວັນ"><option value="">ຍ້າຍໄປວັນ...</option>${WD().filter(d=>d!==PL.day).map(d=>`<option>${d}</option>`).join('')}</select><button class="btn ghost sm" onclick="pnMoveDayGo()">ຍ້າຍວັນ</button><div class="spacer"></div>
-   <button class="btn ghost sm" onclick="csvDownload(DB.customers.filter(c=>c.day===PL.day&&zeq(c,PL.open)).sort((a,b)=>(a.seq||0)-(b.seq||0)),'plan-'+PL.day)"><svg class=i aria-hidden=true><use href=#i-download /></svg> CSV</button></div>
+   <button class="btn ghost sm" onclick="csvDownload(DB.customers.filter(c=>hasDay(c)&&c.day===PL.day&&zeq(c,PL.open)).sort((a,b)=>(a.seq||0)-(b.seq||0)),'plan-'+PL.day)"><svg class=i aria-hidden=true><use href=#i-download /></svg> CSV</button></div>
    <div class="tbl-wrap"><table><thead><tr><th><input type="checkbox" aria-label="ເລືອກທັງໝົດ" onclick="document.querySelectorAll('.pn-sel').forEach(x=>x.checked=this.checked)"></th>${infoTh()}</tr></thead><tbody>`+
    (rows.slice(0,300).map(c=>`<tr><td><input type="checkbox" class="pn-sel" aria-label="ເລືອກ ${esc(c.name)}" value="${esc(c.id)}"></td>${infoTd(c,true)}</tr>`).join('')||`<tr><td colspan="${INFO.length+1}" class="empty">ຍັງບໍ່ມີລູກຄ້າ — ເພີ່ມຈາກລາຍການດ້ານລຸ່ມ</td></tr>`)+
    `</tbody></table></div>${rows.length>300?`<div class="hint">ສະແດງ 300 ຈາກ ${rows.length}</div>`:''}</div>
@@ -1928,7 +1935,7 @@ function pnCandRender(){
   const t=document.getElementById('pnCand');if(!t)return;
   const q=(val('pnQ')||'').toLowerCase(),p=val('pnProd'),s=val('pnStat'),b=val('pnBranch');
   const m=DB.customers.filter(c=>{
-    if(c.day===PL.day&&zeq(c,PL.open))return false;
+    if(hasDay(c)&&c.day===PL.day&&zeq(c,PL.open))return false; // freq 0 / no-day customers are not on the card, so they must stay pickable
     if(b&&c.branch!==b)return false;if(p&&c.prod!==p)return false;
     const free=notPlanned(c)||offPlanned(c);if(s==='free'&&!free)return false;if(s==='other'&&free)return false;
     return !q||((c.name||'')+(c.id||'')+(c.village||'')+(c.phone||'')).toLowerCase().includes(q);});
@@ -1952,7 +1959,7 @@ function pnMove(){const to=val('pnMoveTo'),ids=[...document.querySelectorAll('.p
   ids.forEach(id=>{const c=custById(id);if(c)c.zone=to;});save();renderAll();toast(`ຍ້າຍ ${ids.length} ລາຍ ໄປ "${to}" ✓`,undo);}
 function newPlan(){
   const brs=branches();
-  showModal('ສ້າງແຜນໃໝ່ (ໂຊນ / ສາຍລົດ)',`
+  showModal('ສ້າງແຜນໃໝ່',`
    <div class="field"><label>ຊື່ແຜນ *</label><input id="np_name" placeholder="ເຊັ່ນ ສນຫ · ຄົວເຮືອນ · ລົດ 8"></div>
    <div class="frow"><div class="field"><label>ສາຂາ</label><select id="np_br">${brs.map(x=>`<option ${x===(val('pnBranch')||CF().hq)?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
    <div class="field"><label>ລົດ</label><select id="np_veh"><option value="">-</option>${DB.vehicles.map(v=>`<option>${esc(v.id)}</option>`).join('')}</select></div></div>
@@ -1961,9 +1968,9 @@ function newPlan(){
     if(DB.customers.some(c=>c.zone===n)||RM()[n]){toast('ມີຊື່ແຜນນີ້ແລ້ວ');return false;}
     RM()[n]={branch:val('np_br')};if(val('np_veh'))RV()[n]=val('np_veh');if(val('np_own'))RO()[n]=val('np_own');
     save();renderAll();if(UI.sub==='plans')plOpen(n,'');else pnOpen(n);toast('ສ້າງແຜນແລ້ວ — ເພີ່ມລູກຄ້າເຂົ້າແຜນໄດ້ເລີຍ ✓');});}
-function clearPlanCard(z){const b=val('pnBranch'),cs=DB.customers.filter(c=>zeq(c,z)&&isWork(c.day)&&!c.mode&&(!b||c.branch===b)); // same customers the card counts on its day chips
+function clearPlanCard(z){const b=val('pnBranch'),cs=DB.customers.filter(c=>zeq(c,z)&&hasDay(c)&&(!b||c.branch===b)); // same customers the card counts on its day chips
   if(!cs.length){if(z===NOZ)return toast('ບໍ່ມີລູກຄ້າໃຫ້ເອົາອອກ');if(DB.customers.some(c=>c.zone===z))return toast('ແຜນນີ້ຍັງມີລູກຄ້າຂອງສາຂາອື່ນ — ລ້າງຕົວກອງສາຂາກ່ອນ');return delPlan(z);}
-  if(!confirm(`ເອົາລູກຄ້າ ${money(cs.length)} ລາຍ (ທຸກວັນ${b?' · '+b:''}) ອອກຈາກແຜນ "${z===NOZ?'ບໍ່ມີແຜນ':z}"?\nລູກຄ້າຍັງຢູ່ ແຕ່ຈະເປັນ "ຍັງບໍ່ເຂົ້າແຜນ" (ກົດຍ້ອນກັບໄດ້)`))return;
+  if(!confirm(`ເອົາລູກຄ້າ ${money(cs.length)} ລາຍ (ທຸກວັນ${b?' · '+b:''}) ອອກຈາກແຜນ "${z===NOZ?PST_NAME.noName:z}"?\nລູກຄ້າຍັງຢູ່ ແຕ່ຈະເປັນ "ຍັງບໍ່ເຂົ້າແຜນ" (ກົດຍ້ອນກັບໄດ້)`))return;
   const undo=snapAll();cs.forEach(c=>{c.day='';c.zone='';c.seq=0;});if(z!==NOZ&&!DB.customers.some(c=>c.zone===z)){[RV(),RO(),RM(),RBr()].forEach(m=>delete m[z]);voPlan(z);}
   if(PL.open===z)PL.open='';save();renderAll();toast(`ເອົາ ${money(cs.length)} ລາຍ ອອກຈາກແຜນແລ້ວ`,undo);}
 function delPlan(z){if(!confirm('ລຶບແຜນ "'+z+'"?'))return;delete RM()[z];delete RV()[z];delete RO()[z];voPlan(z);if(PL.open===z)PL.open='';save();renderAll();}
@@ -1990,8 +1997,8 @@ function behFreq(v){return /2\s*ອາທິດ\s*\/\s*ຄັ້ງ|2\s*ຄັ�
 function pg(o,k){for(const a of PA[k]){const v=o[a];if(v!==undefined&&v!==null){const t=String(v).trim();if(t!==''&&t!=='-')return t;}}return '';}
 function empByName(n){return DB.employees.find(e=>e.nick===n||e.name===n);}
 function snapAll(){ // one in-memory snapshot of everything a plan import/edit can change -> powers the "undo" button
-  const s=JSON.stringify({cf:CF(),c:DB.customers,v:DB.routeVeh||{},o:DB.routeOwner||{},m:DB.routeMeta||{},b:DB.routeBranch||{},ve:DB.vehicles,ps:DB.planStart,fu:DB.fu||{},ru:DB.rxUnk||{},vo:DB.vout||{}});
-  return ()=>{const x=JSON.parse(s);DB.cfg=x.cf;DB.customers=x.c;DB.routeVeh=x.v;DB.routeOwner=x.o;DB.routeMeta=x.m;DB.routeBranch=x.b;DB.vehicles=x.ve;DB.planStart=x.ps;DB.fu=x.fu;DB.rxUnk=x.ru;DB.vout=x.vo;save();renderAll();};}
+  const s=JSON.stringify({cf:CF(),c:DB.customers,v:DB.routeVeh||{},o:DB.routeOwner||{},m:DB.routeMeta||{},b:DB.routeBranch||{},ve:DB.vehicles,ps:DB.planStart,fu:DB.fu||{},ru:DB.rxUnk||{},vo:DB.vout||{},d:DB.deliveries,e:DB.employees});
+  return ()=>{const x=JSON.parse(s);DB.cfg=x.cf;DB.customers=x.c;DB.routeVeh=x.v;DB.routeOwner=x.o;DB.routeMeta=x.m;DB.routeBranch=x.b;DB.vehicles=x.ve;DB.planStart=x.ps;DB.fu=x.fu;DB.rxUnk=x.ru;DB.vout=x.vo;DB.deliveries=x.d;DB.employees=x.e;save();renderAll();};}
 function parsePlanItems(rows){
   if(!rows.length)throw new Error('ໄຟລ໌ວ່າງ');
   const hk=Object.keys(rows[0]),has=k=>PA[k].some(a=>hk.includes(a)),erpDay=hk.includes('ມື້ຈັດສົ່ງ'); // ERP export: an empty day cell means "not set", never "clear the plan day"
@@ -2105,7 +2112,7 @@ function cmdkRender(){
       out.push({g:'ແຜນ',t:z,sub:'ວັນ'+d+' · '+vehTxt(z),ic:'calendar',go:()=>{PL.day=d;go('plan','planner');pnOpen(z);}});});
     let n=0;for(const c of DB.customers){if(n>=8)break;
       if(((c.name||'')+' '+(c.phone||'')+' '+c.id+' '+(c.village||'')).toLowerCase().includes(q)){n++;
-        out.push({g:'ລູກຄ້າ',t:c.name,sub:[c.branch,hasDay(c)?c.zone+' · '+c.day:offPlanned(c)?'ວັນພັກ · ຕ້ອງຍ້າຍວັນ':c.mode?(c.mode==='special'?'ນັດພິເສດ':'ຮັບເອງ'):'ຍັງບໍ່ເຂົ້າແຜນ'].filter(Boolean).join(' · '),ic:'users',go:()=>{go('customers');openCustomer(c.id);}});}}
+        out.push({g:'ລູກຄ້າ',t:c.name,sub:[c.branch,planTxt(c)].filter(Boolean).join(' · '),ic:'users',go:()=>{go('customers');openCustomer(c.id);}});}}
   }
   CK.items=out;CK.sel=0;let h='',g='';
   out.forEach((x,i)=>{if(x.g!==g){g=x.g;h+=`<div class="grp">${g}</div>`;}
@@ -2121,7 +2128,7 @@ function printPlanSheet(){const date=val('planDate'),z=val('planRoute'),f=planFi
   const due=DB.customers.filter(c=>f(c)&&dueOn(c,date,last)).sort((a,b)=>(a.seq||0)-(b.seq||0));
   const rows=due.filter(c=>!['cancel','postpone'].includes(stOf(date,c,ds))),off=due.length-rows.length;
   document.getElementById('printSheet').innerHTML=`<h1>ໃບງານຈັດສົ່ງ · ${esc(z||'ທຸກແຜນ')}</h1>
-    <div class="meta">ວັນ${DOWN[(new Date(date).getUTCDay()+6)%7]} ${date}${z?' · '+esc(vehTxt(z,date)):''} · ${rows.length} ຈຸດ · ${money(rows.reduce((x,c)=>x+(c.tank||0),0))} ຖັງ${off?` · ບໍ່ລວມ ${off} ລາຍທີ່ຍົກເລີກ/ເລື່ອນ`:''}</div>
+    <div class="meta">ວັນ${DOWN[(new Date(date).getUTCDay()+6)%7]} ${fmtD(date,1)}${z?' · '+esc(vehTxt(z,date)):''} · ${rows.length} ລາຍ · ${money(rows.reduce((x,c)=>x+(c.tank||0),0))} ຖັງ${off?` · ບໍ່ລວມ ${off} ລາຍທີ່ຍົກເລີກ/ເລື່ອນ`:''}</div>
     <table><thead><tr><th>#</th><th>ລູກຄ້າ</th><th>ບ້ານ / ເມືອງ</th><th>ເບີ</th><th>ຖັງ</th><th>ເວລາ / ໝາຍເຫດ</th><th>ສົ່ງແລ້ວ</th></tr></thead><tbody>${rows.map((c,i)=>`<tr><td>${c.seq||i+1}</td><td>${esc(c.name)}</td><td>${esc(c.village||'')} ${esc(c.district||'')}</td><td>${esc(c.phone||'')}</td><td>${c.tank||''}</td><td>${esc([c.timeWin,c.note].filter(Boolean).join(' · '))}</td><td class="box"></td></tr>`).join('')}</tbody></table>`;
   document.body.classList.add('printing');window.print();}
 window.addEventListener('afterprint',()=>document.body.classList.remove('printing'));
@@ -2145,7 +2152,7 @@ function rowMenu(e,id){e.stopPropagation();const m=document.getElementById('rowM
 document.addEventListener('click',()=>document.getElementById('rowMenu').classList.remove('open'));
 function planText(date,z){const f=planFilter(),last=lastDone(),ds=deliverySet(date);
   const rows=DB.customers.filter(c=>f(c)&&dueOn(c,date,last)&&!['done','cancel'].includes(stOf(date,c,ds))).sort((a,b)=>(a.seq||0)-(b.seq||0));
-  return [`ແຜນສົ່ງ ${z} · ວັນ${DOWN[(new Date(date).getUTCDay()+6)%7]} ${date}`,vehTxt(z,date),...rows.map((c,i)=>`${i+1}. ${c.name} · ${c.village||'-'} · ${c.phone||'-'}${c.tank?' · '+c.tank+' ຖັງ':''}`),`ລວມ ${rows.length} ຈຸດ · ${money(rows.reduce((x,c)=>x+(c.tank||0),0))} ຖັງ`].join('\n');}
+  return [`ແຜນສົ່ງ ${z} · ວັນ${DOWN[(new Date(date).getUTCDay()+6)%7]} ${fmtD(date,1)}`,vehTxt(z,date),...rows.map((c,i)=>`${i+1}. ${c.name} · ${c.village||'-'} · ${c.phone||'-'}${c.tank?' · '+c.tank+' ຖັງ':''}`),`ລວມ ${rows.length} ລາຍ · ${money(rows.reduce((x,c)=>x+(c.tank||0),0))} ຖັງ`].join('\n');}
 async function copyPlan(){const t=planText(val('planDate'),val('planRoute'));
   try{await navigator.clipboard.writeText(t);toast('ຄັດລອກແຜນແລ້ວ — ວາງໃນ WhatsApp ໄດ້ເລີຍ');}
   catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();toast(ok?'ຄັດລອກແຜນແລ້ວ — ວາງໃນ WhatsApp ໄດ້ເລີຍ':'ຄັດລອກບໍ່ໄດ້ — ລອງໃໝ່ອີກຄັ້ງ');}}
@@ -2160,8 +2167,12 @@ function carryOver(){const t=ymd(new Date()),rows=carryRows(planFilter());if(!ro
 function isWork(d){return CF().work.includes(DOW[d]);}
 function offDay(c){return DOW[c.day]!==undefined&&!isWork(c.day);}
 /* one rule everywhere (CRM + Nani summary): 'not in plan' = no work day, not self-pickup/special, not a Sunday-day customer (those are 'ວັນພັກ · ຕ້ອງຍ້າຍວັນ') */
-function notPlanned(c){return !hasDay(c)&&!c.mode&&!offDay(c);}
-function offPlanned(c){return offDay(c)&&!c.mode;}
+/* one plan state per customer for every page, chip and message (review 3.4): in = work day + plan name · noName = work day, no plan name · self = ຮັບເອງ / ນັດພິເສດ without a day · off = day is an off day · noDay = nothing */
+function planState(c){return hasDay(c)?(c.zone?'in':'noName'):c.mode?'self':offDay(c)?'off':'noDay';}
+const PST_NAME={in:'ໃນແຜນ',noName:'ຍັງບໍ່ມີຊື່ແຜນ',noDay:'ຍັງບໍ່ເຂົ້າແຜນ',off:'ວັນພັກ · ຕ້ອງຍ້າຍວັນ',self:'ຮັບເອງ / ນັດພິເສດ'};
+function planTxt(c){const s=planState(c);return s==='in'?c.zone+' · '+c.day:s==='noName'?PST_NAME.noName+' · '+c.day:s==='self'?(c.mode==='special'?'ນັດພິເສດ':'ຮັບເອງ'):PST_NAME[s];}
+function notPlanned(c){return planState(c)==='noDay';}
+function offPlanned(c){return planState(c)==='off';}
 function WD(){return DOWN.filter(isWork);}
 function branches(){return [...new Set(DB.customers.map(c=>c.branch).concat(CF().branches,CF().hq).filter(Boolean))].sort();}
 function applyNames(){const c=CF();TYPES.forEach(t=>{const n=(c.typeNames||{})[t.id];if(n)t.name=n;});PRODUCTS.forEach(p=>{const n=(c.prodNames||{})[p.id];if(n)p.name=n;});}
@@ -2179,7 +2190,7 @@ function renderGeneral(){const el=document.getElementById('sgBody');if(document.
   const F=(id,l,v,hint,attrs='')=>`<div class="field"><label for="${id}">${l}</label><input id="${id}" value="${esc(v)}" ${attrs}>${hint?`<div class="hint">${hint}</div>`:''}</div>`;
   el.innerHTML=`<div class="panel"><h3>ຂໍ້ມູນລະບົບ</h3><div class="frow">${F('cf_brand','ຊື່ລະບົບ',c.brand,'ສະແດງທີ່ແຖບເມນູ')}${F('cf_unit','ໜ່ວຍງານ',c.unit)}</div>
      <div class="field"><label for="cf_hq">ສາຂາຫຼັກ</label><select id="cf_hq">${branches().map(b=>`<option ${b===c.hq?'selected':''}>${esc(b)}</option>`).join('')}</select><div class="hint">ຄ່າເລີ່ມຕົ້ນຕອນເພີ່ມລູກຄ້າ ແລະ ສ້າງແຜນໃໝ່</div></div></div>
-   <div class="panel"><h3>ວັນເຮັດວຽກ</h3><div class="row" style="margin:0">${DOWN.map(d=>`<label class="chip" style="cursor:pointer"><input type="checkbox" class="cf_day" value="${DOW[d]}" ${c.work.includes(DOW[d])?'checked':''}> ${d}</label>`).join('')}</div><div class="hint" style="margin-top:8px">ລູກຄ້າທີ່ຢູ່ໃນວັນພັກຈະຂຶ້ນເປັນ "ຍັງບໍ່ເຂົ້າແຜນ" ຈົນກວ່າຈະຍ້າຍວັນ</div></div>
+   <div class="panel"><h3>ວັນເຮັດວຽກ</h3><div class="row" style="margin:0">${DOWN.map(d=>`<label class="chip" style="cursor:pointer"><input type="checkbox" class="cf_day" value="${DOW[d]}" ${c.work.includes(DOW[d])?'checked':''}> ${d}</label>`).join('')}</div><div class="hint" style="margin-top:8px">ລູກຄ້າທີ່ວັນສົ່ງຕົງກັບວັນພັກ ຈະຂຶ້ນໃນກຸ່ມ "ວັນພັກ · ຕ້ອງຍ້າຍວັນ" ຈົນກວ່າຈະຍ້າຍວັນ</div></div>
    <div class="panel"><h3>ກົດເກນຕິດຕາມລູກຄ້າ</h3><div class="frow">
      ${F('cf_grace','ເກີນກຳນົດຫຼັງຈາກຄົບຮອບ (ມື້)',c.grace,'ຕົວຢ່າງ 1 = ຮອບ 7 ມື້ ຈະເຕືອນເມື່ອຄ້າງເກີນ 8 ມື້','type="number" min="0" max="30"')}
      ${F('cf_lead','ສະແດງລູກຄ້າຮອບຍາວກ່ອນຄົບຮອບ (ມື້)',c.lead,'ໃຊ້ກັບລູກຄ້າ 2 ອາທິດ/ຄັ້ງ ແລະ ເດືອນລະຄັ້ງ','type="number" min="0" max="14"')}
@@ -2256,7 +2267,7 @@ function delBranch(b){const cs=DB.customers.filter(c=>c.branch===b),others=branc
 /* plans */
 function renderSetPlans(){const q=(val('spQ')||'').toLowerCase(),g={};DB.customers.forEach(c=>{if(!c.zone)return;const o=g[c.zone]||(g[c.zone]={n:0,d:{},b:{}});o.n++;if(isWork(c.day))o.d[c.day]=(o.d[c.day]||0)+1;});Object.keys(RM()).forEach(z=>{if(!g[z])g[z]={n:0,d:{}};});
   const ents=Object.entries(g).filter(([z])=>z.toLowerCase().includes(q)).sort((a,b)=>a[0].localeCompare(b[0]));
-  document.getElementById('spTable').innerHTML=`<thead><tr><th>ແຜນ</th><th class="opt">ສາຂາ</th><th>ວັນສົ່ງ</th><th class="num">ລູກຄ້າ</th><th>ລົດ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th></th></tr></thead><tbody>`+(ents.map(([z,o])=>`<tr><td><b>${esc(z)}</b></td><td class="opt">${esc(RBr()[z]||(RM()[z]||{}).branch||zoneBranch(DB.customers.filter(c=>c.zone===z)))}</td><td>${WD().filter(d=>o.d[d]).join(' ')||'-'}</td><td class="num">${money(o.n)}</td><td>${esc(RV()[z]||'-')}</td><td>${esc(empName(RO()[z])||'-')}</td><td><div class="actions"><button class="icon-btn" data-z="${esc(z)}" onclick="setPlanEdit(this.dataset.z)">ແກ້ໄຂ</button></div></td></tr>`).join('')||`<tr><td colspan="7" class="empty">ບໍ່ພົບແຜນ<br><button class="btn sm" onclick="newPlan()">+ ສ້າງແຜນໃໝ່</button></td></tr>`)+'</tbody>';}
+  document.getElementById('spTable').innerHTML=`<thead><tr><th>ແຜນ</th><th class="opt">ສາຂາ</th><th>ວັນສົ່ງ</th><th class="num">ລູກຄ້າ</th><th>ລົດ</th><th>ຜູ້ຮັບຜິດຊອບ</th><th></th></tr></thead><tbody>`+(ents.map(([z,o])=>`<tr><td><b>${esc(z)}</b></td><td class="opt">${esc(RBr()[z]||(RM()[z]||{}).branch||zoneBranch(DB.customers.filter(c=>c.zone===z)))}</td><td>${WD().filter(d=>o.d[d]).join(' ')||'-'}</td><td class="num">${money(o.n)}</td><td>${esc(vehLbl(z))}</td><td>${esc(empName(RO()[z])||'-')}</td><td><div class="actions"><button class="icon-btn" data-z="${esc(z)}" onclick="setPlanEdit(this.dataset.z)">ແກ້ໄຂ</button></div></td></tr>`).join('')||`<tr><td colspan="7" class="empty">ບໍ່ພົບແຜນ<br><button class="btn sm" onclick="newPlan()">+ ສ້າງແຜນໃໝ່</button></td></tr>`)+'</tbody>';}
 function setPlanEdit(z){PL.day=WD().find(d=>DB.customers.some(c=>c.zone===z&&c.day===d))||WD()[0];editPlan(z);}
 /* catalog */
 function renderCatalog(){const c=CF();
@@ -2279,7 +2290,7 @@ function renderSetData(){const used=(localStorage.getItem(KEY)||'').length,pct=M
      <div class="strip" style="margin:12px 0 0"><span>ລູກຄ້າ <b>${money(DB.customers.length)}</b></span><span>ລາຍການຈັດສົ່ງ <b>${money(DB.deliveries.length)}</b></span><span>ແຖວຍອດຂາຍ <b>${money(Object.keys(RXB()).length)}</b></span><span>ບັນທຶກສະຖານະ <b>${money(Object.keys(P()).length)}</b></span></div></div>
    <div class="panel"><h3>ສຳຮອງ ແລະ ນຳເຂົ້າ</h3><div class="row" style="margin:0"><button class="btn sm" onclick="exportJSON()">ສຳຮອງຂໍ້ມູນ</button><button class="btn sm" onclick="document.getElementById('importFile').click()">ກູ້ຈາກໄຟລ໌ສຳຮອງ</button><button class="btn sm" onclick="document.getElementById('planFile').click()">ນຳເຂົ້າແຜນສົ່ງ</button><button class="btn sm" onclick="exportAllPlans()">ສົ່ງອອກແຜນທັງໝົດ</button><button class="btn sm" onclick="document.getElementById('salesFile').click()">ນຳເຂົ້າຍອດຂາຍ</button><button class="btn sm" onclick="openCloud()">ຖານຂໍ້ມູນກາງ</button></div></div>
    <div class="panel"><h3>ສົ່ງຂຶ້ນ Nani Logistics</h3><p class="hint" style="margin:0 0 10px">ສະເພາະສຳນັກງານໃຫຍ່ · ສົ່ງສະຫຼຸບຕົວເລກແຜນສົ່ງ ທຽບ ຍອດຂາຍ 7 ມື້ລ່າສຸດ ໄປສະແດງໃນໜ້າ "ແຜນສົ່ງ ທຽບຍອດຂາຍ" ຂອງ Nani Logistics (LogisticsNext) · ບໍ່ສົ່ງຊື່ ຫຼື ເບີໂທລູກຄ້າ${CF().naniAt?` · ສົ່ງລ່າສຸດ <b>${esc(CF().naniAt)}</b>`:''}</p><div class="row" style="margin:0"><button class="btn sm" onclick="openNani()">ສົ່ງຂຶ້ນ Nani</button><button class="btn sm ghost" onclick="openNaniCode()">ຕັ້ງ / ປ່ຽນລະຫັດສົ່ງ</button><a class="btn sm ghost" href="${NANI_URL}#plans" target="_blank" rel="noopener noreferrer">ເປີດ Nani Logistics</a></div></div>
-   <div class="panel"><h3>ຍອດຂາຍທີ່ນຳເຂົ້າ <span class="count">${days.length?days.length+' ວັນ':''}</span></h3>${days.length?`<div class="tbl-wrap"><table><thead><tr><th>ວັນທີ</th><th class="num">ແຖວ</th><th class="num">ລູກຄ້າ</th><th></th></tr></thead><tbody>${days.slice(0,31).map(([d,o])=>`<tr><td><b>${d}</b></td><td class="num">${money(o.n)}</td><td class="num">${money(o.c.size)}</td><td><div class="actions"><button class="icon-btn del" onclick="delSalesDay('${d}')">ລຶບວັນນີ້</button></div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">ຍັງບໍ່ໄດ້ນຳເຂົ້າຍອດຂາຍ<br><button class="btn sm" onclick="document.getElementById('salesFile').click()">ນຳເຂົ້າຍອດຂາຍ</button></div>`}</div>
+   <div class="panel"><h3>ຍອດຂາຍທີ່ນຳເຂົ້າ <span class="count">${days.length?days.length+' ວັນ':''}</span></h3>${days.length?`<div class="tbl-wrap"><table><thead><tr><th>ວັນທີ</th><th class="num">ແຖວ</th><th class="num">ລູກຄ້າ</th><th></th></tr></thead><tbody>${days.slice(0,31).map(([d,o])=>`<tr><td><b>${fmtD(d,1)}</b></td><td class="num">${money(o.n)}</td><td class="num">${money(o.c.size)}</td><td><div class="actions"><button class="icon-btn del" onclick="delSalesDay('${d}')">ລຶບວັນນີ້</button></div></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">ຍັງບໍ່ໄດ້ນຳເຂົ້າຍອດຂາຍ<br><button class="btn sm" onclick="document.getElementById('salesFile').click()">ນຳເຂົ້າຍອດຂາຍ</button></div>`}</div>
    <div class="panel"><h3>ລ້າງຂໍ້ມູນ</h3><div class="row" style="margin:0"><button class="btn sm" onclick="cleanSeed()">ລຶບຂໍ້ມູນຕົວຢ່າງ</button><button class="btn sm" onclick="clearOldMarks()">ລ້າງສະຖານະເກົ່າ</button><button class="btn sm" style="color:var(--red)" onclick="resetAll()">ລ້າງຂໍ້ມູນທັງໝົດ</button></div></div>`;}
 /* ---- Nani Logistics hub: push a numbers-only plan vs sales summary (no customer names/phones) ---- */
 const NANI_API='https://sfwsedtxdlummiqblufq.supabase.co/functions/v1/api',NANI_URL='https://ksaiyasen-eng.github.io/nani-logistics-web/',NANI_TOK='vari_nani_tok2';
