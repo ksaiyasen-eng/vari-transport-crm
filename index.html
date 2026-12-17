@@ -1165,6 +1165,7 @@ function isNewCust(c){const d=regDateOf(c);return !!d&&dDiff(today(),d)<=CF().ne
 function custDebtMap(){const m={};DB.deliveries.forEach(d=>{const o=d.amount-(d.paid||0);if(o>0)m[d.customerId]=(m[d.customerId]||0)+o;});return m;}
 function openCustomer(id){
   const c=id?custById(id):{id:'',name:'',phone:'',type:'house',zone:'',village:'',vehicle:'',driver:'',note:''};
+  const fd=c.mode==='pickup'?'':c.day; // ຮັບເອງ has no delivery day: don't pre-select a leftover one (saving with a day would turn the customer into a stop)
   showModal(id?'ແກ້ໄຂລູກຄ້າ':'ເພີ່ມລູກຄ້າໃໝ່',`
     <div class="field"><label>ຊື່ລູກຄ້າ *</label><input id="f_name" value="${esc(c.name)}"></div>
     <div class="frow">
@@ -1183,7 +1184,7 @@ function openCustomer(id){
       <div class="field"><label>ຄົນຂັບ</label><input id="f_driver" value="${esc(c.driver)}"></div>
     </div>
     <div class="frow">
-      <div class="field"><label>ວັນສົ່ງປະຈຳ</label><select id="f_day"><option value="">- ບໍ່ມີວັນ -</option>${c.day&&!WD().includes(c.day)?`<option value="${esc(c.day)}" selected>${DOW[c.day]!==undefined?esc(c.day)+' (ວັນພັກ — ຄວນຍ້າຍວັນ)':esc(c.day)}</option>`:''}${WD().map(d=>`<option ${c.day===d?'selected':''}>${d}</option>`).join('')}</select></div>
+      <div class="field"><label>ວັນສົ່ງປະຈຳ</label><select id="f_day"><option value="">- ບໍ່ມີວັນ -</option>${fd&&!WD().includes(fd)?`<option value="${esc(fd)}" selected>${DOW[fd]!==undefined?esc(fd)+' (ວັນພັກ — ຄວນຍ້າຍວັນ)':esc(fd)}</option>`:''}${WD().map(d=>`<option ${fd===d?'selected':''}>${d}</option>`).join('')}</select></div>
       <div class="field"><label>ຄວາມຖີ່/ອາທິດ (1=ທຸກອາທິດ, 0.5=2 ອາທິດ/ຄັ້ງ)</label><input id="f_freq" type="number" step="0.25" min="0" value="${c.freq||''}"></div>
     </div>
     <div class="field"><label for="f_prod">ກຸ່ມຜະລິດຕະພັນ</label><select id="f_prod"><option value="">-</option>${[...new Set(CF().prods.concat(c.prod||[]))].map(p=>`<option ${p===c.prod?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
@@ -1425,7 +1426,7 @@ function P(){return DB.plan||(DB.plan={});}
 function PS(){return DB.planStart||(DB.planStart=ymd(new Date()));}
 function dDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/864e5);}
 function per(c){return c.freq>0?Math.round(7/c.freq):0;}
-function hasDay(c){return isWork(c.day)&&c.freq>0;}
+function hasDay(c){return c.mode!=='pickup'&&isWork(c.day)&&c.freq>0;} // owner rule 2026-12-18: ຮັບເອງ never has a delivery day, even if one is left in the data
 function lastDone(){const m={};
   DB.deliveries.forEach(d=>{if(d.customerId&&d.date>(m[d.customerId]||''))m[d.customerId]=d.date;});
   Object.entries(RX()).forEach(([d,o])=>Object.keys(o).forEach(c=>{if(d>(m[c]||''))m[c]=d;}));
@@ -1623,7 +1624,7 @@ var UGK='all';
 function setUg(k){UGK=k;renderUrgent();}
 function urgentData(b){
   const t=ymd(new Date()),last=lastDone(),ps=PS(),cs=DB.customers.filter(c=>!b||c.branch===b);
-  const inToday=c=>{const e=P()[t+'|'+c.id];return !!e&&(e.s==='extra'||!!e.x);};
+  const inToday=c=>{const e=P()[t+'|'+c.id];return !!e&&(e.s==='extra'||e.s==='done'||!!e.x);}; // ticked ສົ່ງແລ້ວ today = handled, leave the list
   const noDay=cs.filter(c=>notPlanned(c)&&!inToday(c)),offd=cs.filter(c=>offPlanned(c)&&!inToday(c)),off=cs.filter(c=>c.mode).length,over=[];
   cs.forEach(c=>{if(!hasDay(c)||inToday(c))return;const p=per(c),d=dDiff(t,last[c.id]||ps);if(d>p+CF().grace)over.push({c,d,p,r:d/p});});
   over.sort((a,c)=>c.r-a.r);
@@ -1865,7 +1866,7 @@ function renderPlanner(){
   const b=val('pnBranch'),fv=val('pnVeh'),grp=val('pnGroup'),q=(val('pnSearch')||'').toLowerCase().trim(),day=PL.day,all=day==='ALL';
   if(all)PL.open='';
   const byDay={};WD().forEach(d=>byDay[d]={});
-  DB.customers.forEach(c=>{if((!b||c.branch===b)&&byDay[c.day]){const z=c.zone||NOZ;(byDay[c.day][z]||(byDay[c.day][z]=[])).push(c);}});
+  DB.customers.forEach(c=>{if((!b||c.branch===b)&&byDay[c.day]&&c.mode!=='pickup'){const z=c.zone||NOZ;(byDay[c.day][z]||(byDay[c.day][z]=[])).push(c);}});
   const rmZ=Object.entries(RM()).filter(([z,m])=>!b||m.branch===b).map(([z])=>z);
   const allZ=new Set(rmZ);WD().forEach(d=>Object.keys(byDay[d]).forEach(z=>allZ.add(z)));
   const g={},zd={};
