@@ -907,9 +907,18 @@ const FB_RULES=`{
 }`;
 function newSpace(){const a=new Uint8Array(20);crypto.getRandomValues(a);return [...a].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function linkCode(l){return 'VARI1.'+btoa(unescape(encodeURIComponent(JSON.stringify({c:l.c,s:l.s}))));}
+function parseLinkCode(raw){try{const l=JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));return l&&l.c&&l.c.databaseURL&&/^[a-f0-9]{32,}$/.test(l.s||'')?{c:l.c,s:l.s}:null;}catch(e){return null;}}
+const QR_DB_HOST='vari-transport-crm-default-rtdb.asia-southeast1.firebasedatabase.app'; // a QR/link may only join the team's own database
+let qrLib=null; // QR is drawn on this device; the link code never leaves it
+function needQR(){return qrLib||(qrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.integrity='sha512-ZDSPMa/JM1D+7kdg2x3BsruQ6T/JpJo3jWDWkCZsP+5yVyp1KfESqLI+7RqB5k24F7p2cV7i2YHh/890y6P6Sw==';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>{qrLib=null;no();};document.head.appendChild(s);}));}
+function showLinkQR(){const box=document.getElementById('linkQR'),link=getCloudCfg();if(!box||!link)return;box.textContent='ກຳລັງສ້າງ QR…';
+  needQR().then(()=>{const q=qrcode(0,'L');const c={};['apiKey','authDomain','databaseURL','projectId','appId'].forEach(k=>{if(link.c[k])c[k]=link.c[k];}); // fewer keys = smaller QR, easier to scan
+    q.addData(location.origin+location.pathname+'#link='+linkCode({c,s:link.s}));q.make();
+    box.innerHTML=`<div style="max-width:340px;margin-top:var(--sp-2)">${q.createSvgTag({cellSize:4,margin:4,scalable:true})}</div><div class="hint">ສະແກນດ້ວຍກ້ອງມືຖື → ເປີດລິ້ງ → ກົດຕົກລົງ. ໃຜສະແກນໄດ້ ເຂົ້າເຖິງຂໍ້ມູນລູກຄ້າໄດ້ — ຢ່າຖ່າຍຮູບ ຫຼື ສົ່ງ QR ນີ້ອອກໄປ. ສະແກນແລ້ວ ລຶບລິ້ງໃນປະຫວັດແອັບສະແກນ</div>`;})
+  .catch(()=>{box.textContent='ໂຫຼດຕົວສ້າງ QR ບໍ່ໄດ້ — ກວດອິນເຕີເນັດ ແລ້ວລອງໃໝ່';});}
 function openCloud(){const link=getCloudCfg(),isOn=cloud.ready;
   showModal('ຖານຂໍ້ມູນກາງ (ໃຊ້ຮ່ວມກັນຫຼາຍເຄື່ອງ)',(link?`<div class="calc-box" style="margin:0 0 14px">ສະຖານະ <b style="color:${isOn?'var(--green)':'var(--muted)'}">${isOn?ico('check-circle')+' ເຊື່ອມຕໍ່ຢູ່':ico('hole')+' ຍັງບໍ່ເຊື່ອມຕໍ່'}</b></div>
-    <div class="field"><label>ລະຫັດເຊື່ອມຕໍ່ສຳລັບເຄື່ອງອື່ນ</label><button type="button" class="btn sm" onclick="copyText(linkCode(getCloudCfg()),'ຄັດລອກລະຫັດແລ້ວ — ສົ່ງໃຫ້ສະເພາະຄົນໃນທີມ')">ຄັດລອກລະຫັດເຊື່ອມຕໍ່</button><div class="hint">ລະຫັດນີ້ເໝືອນລະຫັດຜ່ານ: ໃຜມີລະຫັດ ເຂົ້າເຖິງຂໍ້ມູນລູກຄ້າໄດ້ ຫ້າມໂພສໃນກຸ່ມສາທາລະນະ</div></div>`:`
+    <div class="field"><label>ລະຫັດເຊື່ອມຕໍ່ສຳລັບເຄື່ອງອື່ນ</label><button type="button" class="btn sm" onclick="copyText(linkCode(getCloudCfg()),'ຄັດລອກລະຫັດແລ້ວ — ສົ່ງໃຫ້ສະເພາະຄົນໃນທີມ')">ຄັດລອກລະຫັດເຊື່ອມຕໍ່</button> <button type="button" class="btn sm ghost" onclick="showLinkQR()">ສະແດງ QR ສຳລັບມືຖື</button><div id="linkQR" aria-live="polite"></div><div class="hint">ລະຫັດນີ້ເໝືອນລະຫັດຜ່ານ: ໃຜມີລະຫັດ ເຂົ້າເຖິງຂໍ້ມູນລູກຄ້າໄດ້ ຫ້າມໂພສໃນກຸ່ມສາທາລະນະ</div></div>`:`
     <div class="steps"><b>ຕັ້ງຄ່າຄັ້ງທຳອິດ (ຜູ້ດູແລເຮັດຄັ້ງດຽວ):</b><ol style="margin:6px 0 0 0;padding-left:var(--sp-4)">
       <li>ເຂົ້າ <a href="https://console.firebase.google.com" target="_blank" rel="noopener noreferrer">console.firebase.google.com</a> → ສ້າງໂປຣເຈັກ</li>
       <li><b>Build → Authentication</b> → Get started → Sign-in method → ເປີດ <b>Anonymous</b></li>
@@ -919,7 +928,7 @@ function openCloud(){const link=getCloudCfg(),isOn=cloud.ready;
     </ol></div>`)+`
     <div class="field"><label for="cloudCfg">${link?'ປ່ຽນການເຊື່ອມຕໍ່: ':''}ວາງລະຫັດເຊື່ອມຕໍ່ ຫຼື firebaseConfig</label><textarea id="cloudCfg" rows="5" class="code" autocomplete="off" spellcheck="false" placeholder="VARI1.…"></textarea><div class="hint" id="cl_err" role="alert"></div></div>`,
   ()=>{const m=t=>{document.getElementById('cl_err').textContent=t;return false;};let raw=val('cloudCfg').trim(),l;if(!raw){if(link)return;return m('ວາງລະຫັດເຊື່ອມຕໍ່ ຫຼື firebaseConfig ກ່ອນ');}
-    if(raw.startsWith('VARI1.')){try{l=JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));}catch(e){return m('ລະຫັດເຊື່ອມຕໍ່ບໍ່ຄົບ — ກ໊ອບໃໝ່ທັງໝົດ');}}
+    if(raw.startsWith('VARI1.')){l=parseLinkCode(raw);if(!l)return m('ລະຫັດເຊື່ອມຕໍ່ບໍ່ຄົບ — ກ໊ອບໃໝ່ທັງໝົດ');}
     else{const b=raw.match(/\{[\s\S]*\}/);if(b)raw=b[0];let c;try{c=parseCfg(raw);}catch(e){return m('ອ່ານ config ບໍ່ໄດ້ — ກ໊ອບທັງ { … } ຈາກ Firebase ມາວາງໃໝ່');}l={c,s:link&&link.c.databaseURL===c.databaseURL?link.s:newSpace()};}
     if(!l||!l.c||!l.c.databaseURL)return m('ຂາດ databaseURL — ສ້າງ Realtime Database ກ່ອນ ແລ້ວກ໊ອບ config ໃໝ່');if(!/^[a-f0-9]{32,}$/.test(l.s||''))return m('ລະຫັດເຊື່ອມຕໍ່ບໍ່ຖືກຕ້ອງ');
     connectCloud(l);},link?{extra:'ຕັດການເຊື່ອມຕໍ່',extraFn:()=>{disconnectCloud();closeModal();}}:null);}
@@ -2349,7 +2358,15 @@ new MutationObserver(()=>{cancelAnimationFrame(labelTables.r);labelTables.r=requ
 function renderAll(){_rxC=null;applyNames();renderSettings();renderHome();renderSummary();renderPlan();renderPlanner();renderPlans();renderVplan();renderUrgent();renderCustomers();renderDeliveries();renderPayments();renderTeam();renderNav();}
 (function(){let u=null;try{u=JSON.parse(localStorage.getItem('vari_crm_ui')||'null');}catch(e){}go(u&&u.main!=='settings'?u.main:'home',u&&u.main!=='settings'?u.sub:'home');})();
 // auto-reconnect to cloud if configured before
-(function(){const cfg=getCloudCfg();if(cfg)connectCloud(cfg,true);})();
+// a QR link (#link=VARI1.…) links this device; the hash is wiped at once so the code is not kept in history
+(function(){const cfg=getCloudCfg();let h='';try{h=decodeURIComponent(location.hash);}catch(e){}
+  if(h.startsWith('#link=')){history.replaceState(null,'',location.pathname+location.search);const l=parseLinkCode(h.slice(6));
+    let host='';try{host=l&&new URL(l.c.databaseURL).host;}catch(e){}
+    if(!l)toast('QR ເຊື່ອມຕໍ່ບໍ່ຖືກຕ້ອງ — ສະແກນໃໝ່');
+    else if(host!==QR_DB_HOST)toast('QR ນີ້ບໍ່ແມ່ນຂອງຖານຂໍ້ມູນ VARI — ບໍ່ໄດ້ເຊື່ອມຕໍ່');
+    else if(cfg&&cfg.s===l.s&&cfg.c.databaseURL===l.c.databaseURL)toast('ເຄື່ອງນີ້ເຊື່ອມຕໍ່ຖານກາງຢູ່ແລ້ວ ✓');
+    else if(confirm(cfg?'ເຄື່ອງນີ້ເຊື່ອມຢູ່ບ່ອນເກັບອື່ນ — ປ່ຽນບ່ອນເກັບໄປຕາມ QR ນີ້ບໍ?':'ເຊື່ອມເຄື່ອງນີ້ກັບຖານຂໍ້ມູນກາງ VARI ຈາກ QR ບໍ?')){connectCloud(l);return;}}
+  if(cfg)connectCloud(cfg,true);})();
 </script>
 </body>
 </html>
