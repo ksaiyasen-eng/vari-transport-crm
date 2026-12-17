@@ -548,7 +548,7 @@ table.stops tr:hover td:last-child{background:var(--card2)}
         <button class="btn sm io" onclick="planShift(1)" aria-label="ວັນຕໍ່ໄປ"><svg class=i aria-hidden=true><use href=#i-chev-right /></svg></button>
         <button class="btn sm" onclick="planShift(0)">ມື້ນີ້</button>
       </div>
-      <div class="row" style="margin:0"><button class="btn sm" onclick="exportDayCSV()"><svg class=i aria-hidden=true><use href=#i-download /></svg> <span id="planExpTxt">ສົ່ງອອກແຜນ</span></button><button class="btn desk-only" onclick="document.getElementById('salesFile').click()"><svg class=i aria-hidden=true><use href=#i-upload /></svg> ນຳເຂົ້າຍອດຂາຍ</button></div>
+      <div class="menuwrap"><button class="iconbtn" aria-label="ເມນູແຜນເພີ່ມເຕີມ" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event,this.nextElementSibling)"><svg class=i aria-hidden=true><use href=#i-more /></svg></button><div class="menu"><button onclick="closeMenus();exportDayCSV()"><svg class=i aria-hidden=true><use href=#i-download /></svg> <span id="planExpTxt">ສົ່ງອອກແຜນ</span></button><button class="desk-only" onclick="closeMenus();document.getElementById('salesFile').click()"><svg class=i aria-hidden=true><use href=#i-upload /></svg> ນຳເຂົ້າຍອດຂາຍ</button></div></div>
       <input type="file" id="salesFile" accept=".xlsx,.xls,.csv" multiple style="display:none" onchange="importSalesFiles(event)">
     </div>
     <div class="row" id="planChips">
@@ -661,7 +661,7 @@ table.stops tr:hover td:last-child{background:var(--card2)}
         <div><label>ປະເພດ</label><select id="custType" onchange="renderCustomers()"><option value="">ທຸກປະເພດ</option></select></div>
         <div><label>ສາຂາ</label><select id="custBranch" onchange="renderCustomers()"><option value="">ທຸກສາຂາ</option></select></div>
         <div><label>ຜະລິດຕະພັນ</label><select id="custProd" onchange="renderCustomers()"><option value="">ທັງໝົດ</option></select></div>
-        <div><label>ລົດປະຈຳ</label><select id="custVeh" onchange="renderCustomers()"><option value="">ທຸກລົດ</option></select></div>
+        <div><label>ລົດຂອງແຜນ</label><select id="custVeh" onchange="renderCustomers()"><option value="">ທຸກລົດ</option></select></div>
         <div><label>ກຸ່ມລູກຄ້າ</label><select id="custGrp" onchange="renderCustomers()"><option value="">ທຸກກຸ່ມ</option></select></div>
         <div><label>ຂາດຂໍ້ມູນ</label><select id="custMiss" onchange="renderCustomers()"><option value="">ທັງໝົດ</option></select></div>
       </div>
@@ -677,8 +677,8 @@ table.stops tr:hover td:last-child{background:var(--card2)}
     <div class="row head">
       <input type="search" id="delSearch" placeholder="ຄົ້ນຫາ ລູກຄ້າ / ລົດ / ຄົນຂັບ..." aria-label="ຄົ້ນຫາການຈັດສົ່ງ" oninput="renderDeliveries()">
       <div class="row" style="margin:0">
-        <button class="btn sm" onclick="exportDeliveriesCSV()"><svg class=i aria-hidden=true><use href=#i-download /></svg> ສົ່ງອອກ CSV</button>
         <button class="btn" onclick="openDelivery()">+ ບັນທຶກຈັດສົ່ງ</button>
+        <div class="menuwrap"><button class="iconbtn" aria-label="ເມນູປະຫວັດຈັດສົ່ງເພີ່ມເຕີມ" aria-haspopup="true" aria-expanded="false" onclick="toggleMenu(event,this.nextElementSibling)"><svg class=i aria-hidden=true><use href=#i-more /></svg></button><div class="menu"><button onclick="closeMenus();exportDeliveriesCSV()"><svg class=i aria-hidden=true><use href=#i-download /></svg> ສົ່ງອອກ CSV</button></div></div>
       </div>
     </div>
     <div class="row">
@@ -944,7 +944,7 @@ const NAV=[
  {id:'home',ic:'home',t:'ໜ້າຫຼັກ',subs:[['home','ໜ້າຫຼັກ']]},
  {id:'plan',ic:'calendar',t:'ແຜນສົ່ງ',subs:[['plan','ແຜນລາຍວັນ'],['planner','ຈັດແຜນ'],['plans','ແຜນລວມ'],['vplan','ລົດ · ແຜນ'],['urgent','ຕ້ອງຕາມ']]},
  {id:'customers',ic:'users',t:'ລູກຄ້າ',subs:[['customers','ລູກຄ້າ']]},
- {id:'deliveries',ic:'truck',t:'ການຈັດສົ່ງ',subs:[['deliveries','ບັນທຶກ'],['payments','ໜີ້ຄ້າງ'],['summary','ສະຫຼຸບ']]},
+ {id:'deliveries',ic:'truck',t:'ການຈັດສົ່ງ',subs:[['deliveries','ປະຫວັດຈັດສົ່ງ'],['payments','ໜີ້ຄ້າງ'],['summary','ສະຫຼຸບ']]},
  {id:'settings',ic:'sliders',t:'ຕັ້ງຄ່າ',subs:[['setGeneral','ທົ່ວໄປ'],['setBranch','ສາຂາ'],['setPlans','ແຜນ'],['team','ທີມງານ ແລະ ລົດ'],['setCatalog','ສິນຄ້າ ແລະ ປະເພດ'],['setData','ຂໍ້ມູນ']]}];
 const ALIAS={day:'plan',debt:'payments',log:'deliveries'};
 const UI={main:'home',sub:'home',last:{}};
@@ -1095,7 +1095,7 @@ function renderCustomers(){
   const nf=activeChips('custActive',[['ກຸ່ມ','custGrp'],['ປະເພດ','custType'],['ສາຂາ','custBranch'],['ຜະລິດຕະພັນ','custProd'],['ລົດ','custVeh'],['ຂາດ','custMiss']]);
   setFbtn('custFbtn',nf);
   const debtMap=custDebtMap();
-  const base0=DB.customers.filter(c=>((c.name||'')+(c.phone||'')+(c.zone||'')+(c.village||'')+(c.id||'')).toLowerCase().includes(q)&&(!ft||c.type===ft)&&(!fv||c.vehicle===fv)&&(!fb||c.branch===fb)&&(!fp||c.prod===fp)&&(!fm||custIssues(c).some(i=>i[0]===fm)));
+  const base0=DB.customers.filter(c=>((c.name||'')+(c.phone||'')+(c.zone||'')+(c.village||'')+(c.id||'')).toLowerCase().includes(q)&&(!ft||c.type===ft)&&(!fv||RV()[c.zone]===fv)&&(!fb||c.branch===fb)&&(!fp||c.prod===fp)&&(!fm||custIssues(c).some(i=>i[0]===fm)));
   const gc={};base0.forEach(c=>{const k=custGroup(c);gc[k]=(gc[k]||0)+1;});const nBad=base0.filter(c=>custIssues(c).length).length;
   document.getElementById('custSum').innerHTML=base0.length?Object.entries(GRP_NAME).filter(([k])=>gc[k]).map(([k,n])=>`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCustGrp('${k}')" onkeydown="if(event.key==='Enter')this.click()">${n} <b class="${k===fg?'blue':k.endsWith('_out')||k==='off'||k==='noName'?'red':''}">${money(gc[k])}</b></a>`).join('')+(nBad?`<a role="button" tabindex="0" style="cursor:pointer" onclick="setCq('bad')" onkeydown="if(event.key==='Enter')this.click()">ຂໍ້ມູນບໍ່ຄົບ <b class="red">${money(nBad)}</b></a>`:''):'';
   const base=fg?base0.filter(c=>custGroup(c)===fg):base0;
@@ -1116,7 +1116,7 @@ function renderCustomers(){
    rows.map(c=>{
      const dn=DB.deliveries.filter(d=>d.customerId===c.id).length,owe=debtMap[c.id]||0;
      const rb=showFu&&rxl[c.id],fu=showFu&&FU()[c.id];return `<tr><td>${cn(c)}${rb?` <span class="tag partial">ຊື້ ${rb.n} ຄັ້ງ · ລ່າສຸດ ${fmtD(rb.last)}</span>`:''}${showFu?` <span class="tag ${FU_CLS[fuKey(c)]}">${FU_ST[fuKey(c)]}${fu&&fu.d?' · '+esc(fmtD(fu.d)):''}</span>`:''}${fu&&fu.n?`<div class="hint"><svg class=i aria-hidden=true><use href=#i-note /></svg> ${esc(fu.n)}</div>`:''}<div class="hint">${esc([c.branch,GRP_NAME[custGroup(c)]].filter(Boolean).join(' · '))}${showNew?' · ລົງທະບຽນ '+esc(regDateOf(c)):''}</div>${showIss?`<div style="margin-top:3px">${custIssues(c).map(i=>`<span class="tag partial" style="margin:1px 3px 1px 0">${i[1]}</span>`).join('')}</div>`:''}</td><td><span class="tag ${typeCls(c.type)}">${esc(typeName(c.type)||'-')}</span></td>
-       <td>${(s=>s==='in'||s==='self'?esc(planTxt(c)):`<span class="tag ${s==='noDay'?'unpaid':'partial'}">${esc(planTxt(c))}</span>`)(planState(c))}</td><td>${esc(c.phone)||'-'}</td><td class="opt">${esc(c.prod||'-')}</td><td class="opt">${esc(c.vehicle||(c.zone?vehLbl(c.zone):'-'))}</td>
+       <td>${(s=>s==='in'||s==='self'?esc(planTxt(c)):`<span class="tag ${s==='noDay'?'unpaid':'partial'}">${esc(planTxt(c))}</span>`)(planState(c))}</td><td>${esc(c.phone)||'-'}</td><td class="opt">${esc(c.prod||'-')}</td><td class="opt">${esc(c.zone?vehLbl(c.zone):'-')}</td>
        <td class="num opt">${dn}</td><td class="num" style="color:${owe>0?'var(--red)':'var(--muted)'};font-weight:${owe>0?700:400}">${money(owe)}</td>
        <td><div class="actions">${showFu?`<button class="icon-btn" onclick="openFollow(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-clipboard /></svg> ຕິດຕາມ</button>`:''}<button class="icon-btn" onclick="openCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-pencil /></svg> ${showNew||CQ==='noName'?'ຈັດເຂົ້າແຜນ':showIss?'ເຕີມຂໍ້ມູນ':'ແກ້ໄຂ'}</button>
        <button class="icon-btn del" onclick="delCustomer(${js(c.id)})"><svg class=i aria-hidden=true><use href=#i-trash /></svg> ລຶບ</button></div></td></tr>`;}).join('')+
@@ -1179,10 +1179,7 @@ function openCustomer(id){
     <div class="frow">
       <div class="field"><label>ບ້ານ / ທີ່ຢູ່</label><input id="f_village" value="${esc(c.village)}"></div>
     </div>
-    <div class="frow">
-      <div class="field"><label>ລົດປະຈຳ</label><select id="f_veh"><option value="">-</option>${DB.vehicles.map(v=>`<option ${c.vehicle===v.id?'selected':''}>${esc(v.id)}</option>`).join('')}</select></div>
-      <div class="field"><label>ຄົນຂັບ</label><input id="f_driver" value="${esc(c.driver)}"></div>
-    </div>
+    <div class="field"><div class="hint">ລົດຂອງແຜນ: <b>${esc(c.zone?vehLbl(c.zone):'-')}</b></div></div>
     <div class="frow">
       <div class="field"><label>ວັນສົ່ງປະຈຳ</label><select id="f_day"><option value="">- ບໍ່ມີວັນ -</option>${fd&&!WD().includes(fd)?`<option value="${esc(fd)}" selected>${DOW[fd]!==undefined?esc(fd)+' (ວັນພັກ — ຄວນຍ້າຍວັນ)':esc(fd)}</option>`:''}${WD().map(d=>`<option ${fd===d?'selected':''}>${d}</option>`).join('')}</select></div>
       <div class="field"><label>ຄວາມຖີ່/ອາທິດ (1=ທຸກອາທິດ, 0.5=2 ອາທິດ/ຄັ້ງ)</label><input id="f_freq" type="number" step="0.25" min="0" value="${c.freq||''}"></div>
@@ -1208,9 +1205,9 @@ function openCustomer(id){
     const name=val('f_name').trim();if(!name)return err('f_name_err','ໃສ່ຊື່ລູກຄ້າກ່ອນບັນທຶກ','f_name');
     const la=val('f_lat').trim(),ln=val('f_lng').trim();if((la&&(isNaN(+la)||Math.abs(+la)>90))||(ln&&(isNaN(+ln)||Math.abs(+ln)>180))){document.querySelector('.more-fields').open=true;return err('f_geo_err','ພິກັດບໍ່ຖືກ: Lat ຕ້ອງຢູ່ -90 ຫາ 90, Lng ຕ້ອງຢູ່ -180 ຫາ 180','f_lat');}
     const obj={id:id||uid('C'),name,type:val('f_type'),phone:val('f_phone'),zone:val('f_zone'),
-      village:val('f_village'),vehicle:val('f_veh'),driver:val('f_driver'),note:val('f_note'),
+      village:val('f_village'),note:val('f_note'),
       day:val('f_day'),freq:+val('f_freq')||(isWork(val('f_day'))?1:0),branch:val('f_branch'),mode:isWork(val('f_day'))?'':(c.mode||''),prod:val('f_prod'),district:val('f_district'),tier:val('f_tier'),tank:+val('f_tank')||0,seq:+val('f_seq')||0,lat:+la||0,lng:+ln||0,bottles:+val('f_bottles')||0,debt:+val('f_debt')||0,timeWin:val('f_time'),seg:val('f_seg'),regDate:val('f_reg'),
-      createdAt:c.createdAt||today()};if(!id)obj.newAt=today();
+      createdAt:c.createdAt||today()};if(!id)Object.assign(obj,{newAt:today(),vehicle:'',driver:''});
     if(id){Object.assign(custById(id),obj);}else{DB.customers.push(obj);}
     save();renderAll();toast('ບັນທຶກລູກຄ້າແລ້ວ ✓');
   });
@@ -1293,7 +1290,7 @@ function custPick(keep){const el=document.getElementById('f_cust'),cur=keep||el.
   if(q&&total===1){el.innerHTML=`<option value="${esc(m[0].id)}" selected>${esc(m[0].name)} (${esc(typeName(m[0].type)||'-')})</option>`;delCustChanged();return;}
   if(cur&&!m.some(c=>c.id===cur)){const c=custById(cur);if(c)m.unshift(c);}
   el.innerHTML=`<option value="">- ເລືອກລູກຄ້າ (${total} ລາຍ) -</option>`+m.map(c=>`<option value="${esc(c.id)}" ${c.id===cur?'selected':''}>${esc(c.name)} (${esc(typeName(c.type)||'-')})</option>`).join('');}
-function delCustChanged(){const c=custById(val('f_cust'));if(c){if(!val('f_veh')&&c.vehicle)document.getElementById('f_veh').value=c.vehicle;if(!val('f_driver')&&c.driver)document.getElementById('f_driver').value=c.driver;}}
+function delCustChanged(){const c=custById(val('f_cust')),pv=c&&c.zone&&effVeh(c.zone,val('f_date')),v=pv&&DB.vehicles.find(x=>x.id===pv);if(pv){if(!val('f_veh'))document.getElementById('f_veh').value=pv;if(!val('f_driver')&&v&&v.driver)document.getElementById('f_driver').value=v.driver;}} // prefill from the plan's truck (review 2.10)
 function calcDel(){const box=document.getElementById('calcAmt');if(!box)return;const items={};PRODUCTS.forEach(p=>items[p.id]=+val('q_'+p.id)||0);const a=calcAmount(items);
   box.textContent=money(a);
   if(val('f_pay')==='paid')document.getElementById('f_paid').value=a;}
